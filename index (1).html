@@ -1,0 +1,1882 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PLNM A1 - Iniciação ao Português (pt_PT)</title>
+  <style>
+    /* =========================
+       PERPLEXITY DESIGN SYSTEM
+       (incluído integralmente; fontes externas são opcionais)
+       ========================= */
+:root {
+  /* Primitive Color Tokens */
+  --color-white: rgba(255, 255, 255, 1);
+  --color-black: rgba(0, 0, 0, 1);
+  --color-cream-50: rgba(252, 252, 249, 1);
+  --color-cream-100: rgba(255, 255, 253, 1);
+  --color-gray-200: rgba(245, 245, 245, 1);
+  --color-gray-300: rgba(167, 169, 169, 1);
+  --color-gray-400: rgba(119, 124, 124, 1);
+  --color-slate-500: rgba(98, 108, 113, 1);
+  --color-brown-600: rgba(94, 82, 64, 1);
+  --color-charcoal-700: rgba(31, 33, 33, 1);
+  --color-charcoal-800: rgba(38, 40, 40, 1);
+  --color-slate-900: rgba(19, 52, 59, 1);
+  --color-teal-300: rgba(50, 184, 198, 1);
+  --color-teal-400: rgba(45, 166, 178, 1);
+  --color-teal-500: rgba(33, 128, 141, 1);
+  --color-teal-600: rgba(29, 116, 128, 1);
+  --color-teal-700: rgba(26, 104, 115, 1);
+  --color-teal-800: rgba(41, 150, 161, 1);
+  --color-red-400: rgba(255, 84, 89, 1);
+  --color-red-500: rgba(192, 21, 47, 1);
+  --color-orange-400: rgba(230, 129, 97, 1);
+  --color-orange-500: rgba(168, 75, 47, 1);
+
+  /* RGB versions for opacity control */
+  --color-brown-600-rgb: 94, 82, 64;
+  --color-teal-500-rgb: 33, 128, 141;
+  --color-slate-900-rgb: 19, 52, 59;
+  --color-slate-500-rgb: 98, 108, 113;
+  --color-red-500-rgb: 192, 21, 47;
+  --color-red-400-rgb: 255, 84, 89;
+  --color-orange-500-rgb: 168, 75, 47;
+  --color-orange-400-rgb: 230, 129, 97;
+
+  /* Background color tokens (Light Mode) */
+  --color-bg-1: rgba(59, 130, 246, 0.08); /* Light blue */
+  --color-bg-2: rgba(245, 158, 11, 0.08); /* Light yellow */
+  --color-bg-3: rgba(34, 197, 94, 0.08); /* Light green */
+  --color-bg-4: rgba(239, 68, 68, 0.08); /* Light red */
+  --color-bg-5: rgba(147, 51, 234, 0.08); /* Light purple */
+  --color-bg-6: rgba(249, 115, 22, 0.08); /* Light orange */
+  --color-bg-7: rgba(236, 72, 153, 0.08); /* Light pink */
+  --color-bg-8: rgba(6, 182, 212, 0.08); /* Light cyan */
+
+  /* Semantic Color Tokens (Light Mode) */
+  --color-background: var(--color-cream-50);
+  --color-surface: var(--color-cream-100);
+  --color-text: var(--color-slate-900);
+  --color-text-secondary: var(--color-slate-500);
+  --color-primary: var(--color-teal-500);
+  --color-primary-hover: var(--color-teal-600);
+  --color-primary-active: var(--color-teal-700);
+  --color-secondary: rgba(var(--color-brown-600-rgb), 0.12);
+  --color-secondary-hover: rgba(var(--color-brown-600-rgb), 0.2);
+  --color-secondary-active: rgba(var(--color-brown-600-rgb), 0.25);
+  --color-border: rgba(var(--color-brown-600-rgb), 0.2);
+  --color-btn-primary-text: var(--color-cream-50);
+  --color-card-border: rgba(var(--color-brown-600-rgb), 0.12);
+  --color-card-border-inner: rgba(var(--color-brown-600-rgb), 0.12);
+  --color-error: var(--color-red-500);
+  --color-success: var(--color-teal-500);
+  --color-warning: var(--color-orange-500);
+  --color-info: var(--color-slate-500);
+  --color-focus-ring: rgba(var(--color-teal-500-rgb), 0.4);
+  --color-select-caret: rgba(var(--color-slate-900-rgb), 0.8);
+
+  /* Common style patterns */
+  --focus-ring: 0 0 0 3px var(--color-focus-ring);
+  --focus-outline: 2px solid var(--color-primary);
+  --status-bg-opacity: 0.15;
+  --status-border-opacity: 0.25;
+  --select-caret-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23134252' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  --select-caret-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23f5f5f5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+
+  /* RGB versions for opacity control */
+  --color-success-rgb: 33, 128, 141;
+  --color-error-rgb: 192, 21, 47;
+  --color-warning-rgb: 168, 75, 47;
+  --color-info-rgb: 98, 108, 113;
+
+  /* Typography */
+  --font-family-base: "FKGroteskNeue", "Geist", "Inter", -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-family-mono: "Berkeley Mono", ui-monospace, SFMono-Regular, Menlo,
+    Monaco, Consolas, monospace;
+  --font-size-xs: 11px;
+  --font-size-sm: 12px;
+  --font-size-base: 14px;
+  --font-size-md: 14px;
+  --font-size-lg: 16px;
+  --font-size-xl: 18px;
+  --font-size-2xl: 20px;
+  --font-size-3xl: 24px;
+  --font-size-4xl: 30px;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 550;
+  --font-weight-bold: 600;
+  --line-height-tight: 1.2;
+  --line-height-normal: 1.5;
+  --letter-spacing-tight: -0.01em;
+
+  /* Spacing */
+  --space-0: 0;
+  --space-1: 1px;
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+
+  /* Border Radius */
+  --radius-sm: 6px;
+  --radius-base: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.02);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.04),
+    0 2px 4px -1px rgba(0, 0, 0, 0.02);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.04),
+    0 4px 6px -2px rgba(0, 0, 0, 0.02);
+  --shadow-inset-sm: inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.03);
+
+  /* Animation */
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+  --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Layout */
+  --container-sm: 640px;
+  --container-md: 768px;
+  --container-lg: 1024px;
+  --container-xl: 1280px;
+}
+
+/* Dark mode colors */
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* RGB versions for opacity control (Dark Mode) */
+    --color-gray-400-rgb: 119, 124, 124;
+    --color-teal-300-rgb: 50, 184, 198;
+    --color-gray-300-rgb: 167, 169, 169;
+    --color-gray-200-rgb: 245, 245, 245;
+
+    /* Background color tokens (Dark Mode) */
+    --color-bg-1: rgba(29, 78, 216, 0.15); /* Dark blue */
+    --color-bg-2: rgba(180, 83, 9, 0.15); /* Dark yellow */
+    --color-bg-3: rgba(21, 128, 61, 0.15); /* Dark green */
+    --color-bg-4: rgba(185, 28, 28, 0.15); /* Dark red */
+    --color-bg-5: rgba(107, 33, 168, 0.15); /* Dark purple */
+    --color-bg-6: rgba(194, 65, 12, 0.15); /* Dark orange */
+    --color-bg-7: rgba(190, 24, 93, 0.15); /* Dark pink */
+    --color-bg-8: rgba(8, 145, 178, 0.15); /* Dark cyan */
+
+    /* Semantic Color Tokens (Dark Mode) */
+    --color-background: var(--color-charcoal-700);
+    --color-surface: var(--color-charcoal-800);
+    --color-text: var(--color-gray-200);
+    --color-text-secondary: rgba(var(--color-gray-300-rgb), 0.7);
+    --color-primary: var(--color-teal-300);
+    --color-primary-hover: var(--color-teal-400);
+    --color-primary-active: var(--color-teal-800);
+    --color-secondary: rgba(var(--color-gray-400-rgb), 0.15);
+    --color-secondary-hover: rgba(var(--color-gray-400-rgb), 0.25);
+    --color-secondary-active: rgba(var(--color-gray-400-rgb), 0.3);
+    --color-border: rgba(var(--color-gray-400-rgb), 0.3);
+    --color-error: var(--color-red-400);
+    --color-success: var(--color-teal-300);
+    --color-warning: var(--color-orange-400);
+    --color-info: var(--color-gray-300);
+    --color-focus-ring: rgba(var(--color-teal-300-rgb), 0.4);
+    --color-btn-primary-text: var(--color-slate-900);
+    --color-card-border: rgba(var(--color-gray-400-rgb), 0.2);
+    --color-card-border-inner: rgba(var(--color-gray-400-rgb), 0.15);
+    --shadow-inset-sm: inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+    --button-border-secondary: rgba(var(--color-gray-400-rgb), 0.2);
+    --color-border-secondary: rgba(var(--color-gray-400-rgb), 0.2);
+    --color-select-caret: rgba(var(--color-gray-200-rgb), 0.8);
+
+    /* Common style patterns - updated for dark mode */
+    --focus-ring: 0 0 0 3px var(--color-focus-ring);
+    --focus-outline: 2px solid var(--color-primary);
+    --status-bg-opacity: 0.15;
+    --status-border-opacity: 0.25;
+    --select-caret-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23134252' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    --select-caret-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23f5f5f5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+
+    /* RGB versions for dark mode */
+    --color-success-rgb: var(--color-teal-300-rgb);
+    --color-error-rgb: var(--color-red-400-rgb);
+    --color-warning-rgb: var(--color-orange-400-rgb);
+    --color-info-rgb: var(--color-gray-300-rgb);
+  }
+}
+
+/* Data attribute for manual theme switching */
+[data-color-scheme="dark"] {
+  /* RGB versions for opacity control (dark mode) */
+  --color-gray-400-rgb: 119, 124, 124;
+  --color-teal-300-rgb: 50, 184, 198;
+  --color-gray-300-rgb: 167, 169, 169;
+  --color-gray-200-rgb: 245, 245, 245;
+
+  /* Colorful background palette - Dark Mode */
+  --color-bg-1: rgba(29, 78, 216, 0.15); /* Dark blue */
+  --color-bg-2: rgba(180, 83, 9, 0.15); /* Dark yellow */
+  --color-bg-3: rgba(21, 128, 61, 0.15); /* Dark green */
+  --color-bg-4: rgba(185, 28, 28, 0.15); /* Dark red */
+  --color-bg-5: rgba(107, 33, 168, 0.15); /* Dark purple */
+  --color-bg-6: rgba(194, 65, 12, 0.15); /* Dark orange */
+  --color-bg-7: rgba(190, 24, 93, 0.15); /* Dark pink */
+  --color-bg-8: rgba(8, 145, 178, 0.15); /* Dark cyan */
+
+  /* Semantic Color Tokens (Dark Mode) */
+  --color-background: var(--color-charcoal-700);
+  --color-surface: var(--color-charcoal-800);
+  --color-text: var(--color-gray-200);
+  --color-text-secondary: rgba(var(--color-gray-300-rgb), 0.7);
+  --color-primary: var(--color-teal-300);
+  --color-primary-hover: var(--color-teal-400);
+  --color-primary-active: var(--color-teal-800);
+  --color-secondary: rgba(var(--color-gray-400-rgb), 0.15);
+  --color-secondary-hover: rgba(var(--color-gray-400-rgb), 0.25);
+  --color-secondary-active: rgba(var(--color-gray-400-rgb), 0.3);
+  --color-border: rgba(var(--color-gray-400-rgb), 0.3);
+  --color-error: var(--color-red-400);
+  --color-success: var(--color-teal-300);
+  --color-warning: var(--color-orange-400);
+  --color-info: var(--color-gray-300);
+  --color-focus-ring: rgba(var(--color-teal-300-rgb), 0.4);
+  --color-btn-primary-text: var(--color-slate-900);
+  --color-card-border: rgba(var(--color-gray-400-rgb), 0.15);
+  --color-card-border-inner: rgba(var(--color-gray-400-rgb), 0.15);
+  --shadow-inset-sm: inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+  --color-border-secondary: rgba(var(--color-gray-400-rgb), 0.2);
+  --color-select-caret: rgba(var(--color-gray-200-rgb), 0.8);
+
+  /* Common style patterns - updated for dark mode */
+  --focus-ring: 0 0 0 3px var(--color-focus-ring);
+  --focus-outline: 2px solid var(--color-primary);
+  --status-bg-opacity: 0.15;
+  --status-border-opacity: 0.25;
+  --select-caret-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23134252' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  --select-caret-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23f5f5f5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+
+  /* RGB versions for dark mode */
+  --color-success-rgb: var(--color-teal-300-rgb);
+  --color-error-rgb: var(--color-red-400-rgb);
+  --color-warning-rgb: var(--color-orange-400-rgb);
+  --color-info-rgb: var(--color-gray-300-rgb);
+}
+
+[data-color-scheme="light"] {
+  /* RGB versions for opacity control (light mode) */
+  --color-brown-600-rgb: 94, 82, 64;
+  --color-teal-500-rgb: 33, 128, 141;
+  --color-slate-900-rgb: 19, 52, 59;
+
+  /* Semantic Color Tokens (Light Mode) */
+  --color-background: var(--color-cream-50);
+  --color-surface: var(--color-cream-100);
+  --color-text: var(--color-slate-900);
+  --color-text-secondary: var(--color-slate-500);
+  --color-primary: var(--color-teal-500);
+  --color-primary-hover: var(--color-teal-600);
+  --color-primary-active: var(--color-teal-700);
+  --color-secondary: rgba(var(--color-brown-600-rgb), 0.12);
+  --color-secondary-hover: rgba(var(--color-brown-600-rgb), 0.2);
+  --color-secondary-active: rgba(var(--color-brown-600-rgb), 0.25);
+  --color-border: rgba(var(--color-brown-600-rgb), 0.2);
+  --color-btn-primary-text: var(--color-cream-50);
+  --color-card-border: rgba(var(--color-brown-600-rgb), 0.12);
+  --color-card-border-inner: rgba(var(--color-brown-600-rgb), 0.12);
+  --color-error: var(--color-red-500);
+  --color-success: var(--color-teal-500);
+  --color-warning: var(--color-orange-500);
+  --color-info: var(--color-slate-500);
+  --color-focus-ring: rgba(var(--color-teal-500-rgb), 0.4);
+
+  /* RGB versions for light mode */
+  --color-success-rgb: var(--color-teal-500-rgb);
+  --color-error-rgb: var(--color-red-500-rgb);
+  --color-warning-rgb: var(--color-orange-500-rgb);
+  --color-info-rgb: var(--color-slate-500-rgb);
+}
+
+/* Base styles */
+html {
+  font-size: var(--font-size-base);
+  font-family: var(--font-family-base);
+  line-height: var(--line-height-normal);
+  color: var(--color-text);
+  background-color: var(--color-background);
+  -webkit-font-smoothing: antialiased;
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: inherit;
+}
+
+/* Typography */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+  color: var(--color-text);
+  letter-spacing: var(--letter-spacing-tight);
+}
+
+h1 {
+  font-size: var(--font-size-4xl);
+}
+h2 {
+  font-size: var(--font-size-3xl);
+}
+h3 {
+  font-size: var(--font-size-2xl);
+}
+h4 {
+  font-size: var(--font-size-xl);
+}
+h5 {
+  font-size: var(--font-size-lg);
+}
+h6 {
+  font-size: var(--font-size-md);
+}
+
+p {
+  margin: 0 0 var(--space-16) 0;
+}
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+a:hover {
+  color: var(--color-primary-hover);
+}
+
+code,
+pre {
+  font-family: var(--font-family-mono);
+  font-size: calc(var(--font-size-base) * 0.95);
+  background-color: var(--color-secondary);
+  border-radius: var(--radius-sm);
+}
+
+code {
+  padding: var(--space-1) var(--space-4);
+}
+
+pre {
+  padding: var(--space-16);
+  margin: var(--space-16) 0;
+  overflow: auto;
+  border: 1px solid var(--color-border);
+}
+
+pre code {
+  background: none;
+  padding: 0;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-8) var(--space-16);
+  border-radius: var(--radius-base);
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: all var(--duration-normal) var(--ease-standard);
+  border: none;
+  text-decoration: none;
+  position: relative;
+}
+
+.btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.btn--primary {
+  background: var(--color-primary);
+  color: var(--color-btn-primary-text);
+}
+
+.btn--primary:hover {
+  background: var(--color-primary-hover);
+}
+
+.btn--primary:active {
+  background: var(--color-primary-active);
+}
+
+.btn--secondary {
+  background: var(--color-secondary);
+  color: var(--color-text);
+}
+
+.btn--secondary:hover {
+  background: var(--color-secondary-hover);
+}
+
+.btn--secondary:active {
+  background: var(--color-secondary-active);
+}
+
+.btn--outline {
+  background: transparent;
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.btn--outline:hover {
+  background: var(--color-secondary);
+}
+
+.btn--sm {
+  padding: var(--space-4) var(--space-12);
+  font-size: var(--font-size-sm);
+  border-radius: var(--radius-sm);
+}
+
+.btn--lg {
+  padding: var(--space-10) var(--space-20);
+  font-size: var(--font-size-lg);
+  border-radius: var(--radius-md);
+}
+
+.btn--full-width {
+  width: 100%;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Form elements */
+.form-control {
+  display: block;
+  width: 100%;
+  padding: var(--space-8) var(--space-12);
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-base);
+  transition: border-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+textarea.form-control {
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-base);
+}
+
+select.form-control {
+  padding: var(--space-8) var(--space-12);
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: var(--select-caret-light);
+  background-repeat: no-repeat;
+  background-position: right var(--space-12) center;
+  background-size: 16px;
+  padding-right: var(--space-32);
+}
+
+/* Add a dark mode specific caret */
+@media (prefers-color-scheme: dark) {
+  select.form-control {
+    background-image: var(--select-caret-dark);
+  }
+}
+
+/* Also handle data-color-scheme */
+[data-color-scheme="dark"] select.form-control {
+  background-image: var(--select-caret-dark);
+}
+
+[data-color-scheme="light"] select.form-control {
+  background-image: var(--select-caret-light);
+}
+
+.form-control:focus {
+  border-color: var(--color-primary);
+  outline: var(--focus-outline);
+}
+
+.form-label {
+  display: block;
+  margin-bottom: var(--space-8);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-sm);
+}
+
+.form-group {
+  margin-bottom: var(--space-16);
+}
+
+/* Card component */
+.card {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-card-border);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition: box-shadow var(--duration-normal) var(--ease-standard);
+}
+
+.card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.card__body {
+  padding: var(--space-16);
+}
+
+.card__header,
+.card__footer {
+  padding: var(--space-16);
+  border-bottom: 1px solid var(--color-card-border-inner);
+}
+
+/* Status indicators */
+.status {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-6) var(--space-12);
+  border-radius: var(--radius-full);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-sm);
+}
+
+.status--success {
+  background-color: rgba(
+    var(--color-success-rgb, 33, 128, 141),
+    var(--status-bg-opacity)
+  );
+  color: var(--color-success);
+  border: 1px solid
+    rgba(var(--color-success-rgb, 33, 128, 141), var(--status-border-opacity));
+}
+
+.status--error {
+  background-color: rgba(
+    var(--color-error-rgb, 192, 21, 47),
+    var(--status-bg-opacity)
+  );
+  color: var(--color-error);
+  border: 1px solid
+    rgba(var(--color-error-rgb, 192, 21, 47), var(--status-border-opacity));
+}
+
+.status--warning {
+  background-color: rgba(
+    var(--color-warning-rgb, 168, 75, 47),
+    var(--status-bg-opacity)
+  );
+  color: var(--color-warning);
+  border: 1px solid
+    rgba(var(--color-warning-rgb, 168, 75, 47), var(--status-border-opacity));
+}
+
+.status--info {
+  background-color: rgba(
+    var(--color-info-rgb, 98, 108, 113),
+    var(--status-bg-opacity)
+  );
+  color: var(--color-info);
+  border: 1px solid
+    rgba(var(--color-info-rgb, 98, 108, 113), var(--status-border-opacity));
+}
+
+/* Container layout */
+.container {
+  width: 100%;
+  margin-right: auto;
+  margin-left: auto;
+  padding-right: var(--space-16);
+  padding-left: var(--space-16);
+}
+
+@media (min-width: 640px) {
+  .container {
+    max-width: var(--container-sm);
+  }
+}
+@media (min-width: 768px) {
+  .container {
+    max-width: var(--container-md);
+  }
+}
+@media (min-width: 1024px) {
+  .container {
+    max-width: var(--container-lg);
+  }
+}
+@media (min-width: 1280px) {
+  .container {
+    max-width: var(--container-xl);
+  }
+}
+
+/* Utility classes */
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.items-center { align-items: center; }
+.justify-center { justify-content: center; }
+.justify-between { justify-content: space-between; }
+.gap-4 { gap: var(--space-4); }
+.gap-8 { gap: var(--space-8); }
+.gap-16 { gap: var(--space-16); }
+.m-0 { margin: 0; }
+.mt-8 { margin-top: var(--space-8); }
+.mb-8 { margin-bottom: var(--space-8); }
+.mx-8 { margin-left: var(--space-8); margin-right: var(--space-8); }
+.my-8 { margin-top: var(--space-8); margin-bottom: var(--space-8); }
+.p-0 { padding: 0; }
+.py-8 { padding-top: var(--space-8); padding-bottom: var(--space-8); }
+.px-8 { padding-left: var(--space-8); padding-right: var(--space-8); }
+.py-16 { padding-top: var(--space-16); padding-bottom: var(--space-16); }
+.px-16 { padding-left: var(--space-16); padding-right: var(--space-16); }
+.block { display: block; }
+.hidden { display: none; }
+
+/***** END DESIGN SYSTEM *****/
+
+/* =========================
+   ESTILOS PERSONALIZADOS
+   ========================= */
+:root {
+  --brand-accent: var(--color-bg-8);
+  --brand-accent-2: var(--color-bg-6);
+  --brand-accent-3: var(--color-bg-3);
+}
+
+.app-shell {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  grid-template-rows: 60px 1fr;
+  grid-template-areas:
+    "header header"
+    "sidebar main";
+  min-height: 100vh;
+}
+
+.app-header {
+  grid-area: header;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-16);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-card-border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.brand__logo {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  background: var(--brand-accent);
+  border: 2px solid var(--color-border);
+  display: grid; place-items: center;
+  font-weight: var(--font-weight-bold);
+}
+
+.app-sidebar {
+  grid-area: sidebar;
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-card-border);
+  padding: var(--space-16);
+}
+
+.nav-section-title { font-size: var(--font-size-sm); color: var(--color-text-secondary); margin: var(--space-8) 0; }
+
+.nav {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.nav a {
+  padding: 10px 12px;
+  border-radius: var(--radius-base);
+  display: block;
+  color: var(--color-text);
+  border: 1px solid var(--color-card-border);
+  background: var(--color-surface);
+}
+
+.nav a:hover { background: var(--color-secondary); }
+
+.nav a.active { outline: var(--focus-outline); }
+
+.app-main {
+  grid-area: main;
+  padding: var(--space-16);
+}
+
+.toolbar { display: flex; gap: var(--space-8); align-items: center; }
+
+.progress-pill {
+  height: 10px; width: 180px; background: var(--color-secondary); border-radius: var(--radius-full);
+  overflow: hidden; border: 1px solid var(--color-card-border);
+}
+.progress-fill { height: 100%; width: 0%; background: var(--color-primary); transition: width 200ms var(--ease-standard); }
+
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: var(--brand-accent-3); border: 1px solid var(--color-card-border); }
+
+.grid-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-16);
+}
+
+.module-card { border-top: 4px solid var(--color-primary); }
+.module-card .card__body { display: grid; gap: var(--space-8); }
+
+.kbd { font-family: var(--font-family-mono); font-size: 12px; padding: 2px 6px; border: 1px solid var(--color-border); border-radius: 4px; background: var(--color-secondary); }
+
+.flashcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--space-12); }
+.flashcard {
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  padding: var(--space-16);
+  text-align: center;
+  box-shadow: var(--shadow-xs);
+}
+.flashcard strong { display: block; margin-top: 8px; }
+
+.color-dot { width: 28px; height: 28px; border-radius: 50%; display: inline-block; border: 1px solid var(--color-border); margin-right: 8px; vertical-align: middle; }
+
+.exercise-box { border: 1px solid var(--color-card-border); border-radius: var(--radius-lg); background: var(--color-surface); padding: var(--space-16); margin-top: var(--space-16); }
+.exercise-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-12); }
+.exercise-area { display: grid; gap: var(--space-12); }
+
+.answers { display: grid; gap: 8px; }
+.answer { border: 1px solid var(--color-border); border-radius: var(--radius-base); padding: 10px; cursor: pointer; background: var(--color-bg-8); }
+.answer.correct { border-color: var(--color-success); background: rgba(var(--color-success-rgb), 0.1); }
+.answer.wrong { border-color: var(--color-error); background: rgba(var(--color-error-rgb), 0.08); }
+
+.dd-container { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.dd-col { border: 1px dashed var(--color-border); border-radius: var(--radius-base); padding: 10px; min-height: 120px; }
+.dd-item { padding: 8px 10px; background: var(--brand-accent); border: 1px solid var(--color-card-border); border-radius: var(--radius-base); margin: 6px 0; cursor: grab; }
+
+.input-inline { display: inline-flex; align-items: center; gap: 8px; }
+
+.table { width: 100%; border-collapse: collapse; }
+.table th, .table td { border: 1px solid var(--color-card-border); padding: 8px; text-align: left; }
+.table th { background: var(--color-secondary); }
+
+.wordsearch-grid { display: grid; gap: 4px; user-select: none; }
+.ws-cell { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--color-border); border-radius: 4px; background: var(--color-surface); cursor: pointer; }
+.ws-cell.selected { background: var(--brand-accent-2); }
+.ws-legend { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.memory-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 10px; }
+.memory-card { background: var(--color-surface); border: 1px solid var(--color-card-border); border-radius: 10px; height: 90px; display: grid; place-items: center; cursor: pointer; font-size: 24px; box-shadow: var(--shadow-xs); }
+.memory-card.revealed { background: var(--color-bg-3); }
+
+.cross-grid { display: grid; gap: 2px; }
+.cross-cell { width: 36px; height: 36px; position: relative; }
+.cross-cell input { width: 100%; height: 100%; border: 1px solid var(--color-card-border); text-align: center; font-weight: 600; }
+.cross-num { position: absolute; top: 2px; left: 4px; font-size: 10px; color: var(--color-text-secondary); }
+
+.breadcrumb { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 8px; }
+
+/* Sala de aula & Casa diagramas simples */
+.classroom, .house {
+  display: grid; gap: 8px; grid-template-columns: repeat(4, 1fr);
+}
+.classroom .room-item, .house .room-item {
+  border: 1px solid var(--color-card-border); border-radius: 10px; padding: 10px; min-height: 70px; display: grid; place-items: center; background: var(--color-bg-1);
+}
+.room-item.correct { outline: 2px solid var(--color-success); }
+
+/* Header buttons */
+.icon-btn { background: transparent; border: 1px solid var(--color-border); border-radius: 8px; padding: 6px 8px; cursor: pointer; }
+.icon-btn:hover { background: var(--color-secondary); }
+
+/* Mobile */
+@media (max-width: 920px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: 60px auto 1fr;
+    grid-template-areas:
+      "header"
+      "sidebar"
+      "main";
+  }
+  .app-sidebar { display: none; }
+  .app-sidebar.open { display: block; }
+}
+
+/* Print */
+@media print {
+  .app-header, .app-sidebar, .toolbar, .btn, .icon-btn { display: none !important; }
+  .app-main { padding: 0; }
+  body { background: #fff; }
+}
+
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="app">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand__logo" aria-hidden="true">A1</div>
+        <div>
+          <strong>PLNM Iniciação (A1)</strong>
+          <div style="font-size:12px;color:var(--color-text-secondary)">Português (pt_PT) • 2.º e 3.º ciclos</div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="badge" title="Progresso total">
+          <span>⭐</span>
+          <span id="overallStars">0</span>
+          <span>•</span>
+          <div class="progress-pill" aria-label="Progresso global">
+            <div class="progress-fill" id="overallProgress" style="width:0%"></div>
+          </div>
+          <span id="overallPct">0%</span>
+        </div>
+        <button class="icon-btn" id="printBtn" title="Imprimir">🖨️</button>
+        <button class="icon-btn" id="toggleMenu" title="Menu">☰</button>
+      </div>
+    </header>
+
+    <aside class="app-sidebar" id="sidebar">
+      <div class="nav-section-title">Navegação</div>
+      <nav class="nav" id="nav"></nav>
+      <div class="nav-section-title">Apoio</div>
+      <nav class="nav">
+        <a href="#/gramatica">Gramática</a>
+        <a href="#/glossario">Glossário</a>
+        <a href="#/progresso">Progresso</a>
+        <a href="#/atividades">Atividades</a>
+        <a href="#/ajuda">Ajuda</a>
+      </nav>
+      <div class="nav-section-title">Tema</div>
+      <div class="flex gap-8">
+        <button class="btn btn--sm btn--outline" data-theme="light" title="Tema claro">Claro</button>
+        <button class="btn btn--sm btn--outline" data-theme="dark" title="Tema escuro">Escuro</button>
+        <button class="btn btn--sm btn--outline" data-theme="auto" title="Automático">Auto</button>
+      </div>
+    </aside>
+
+    <main class="app-main">
+      <div id="routeContainer"></div>
+    </main>
+  </div>
+
+  <script>
+  // =========================
+  // DADOS DA APLICAÇÃO (pt_PT)
+  // =========================
+  const DATA = {
+    modules: [
+      { key: 'm1', title: 'Módulo 1: Alfabeto e Fonética', color: 'var(--color-bg-8)' },
+      { key: 'm2', title: 'Módulo 2: Apresentação Pessoal', color: 'var(--color-bg-6)' },
+      { key: 'm3', title: 'Módulo 3: Números e Cores', color: 'var(--color-bg-3)' },
+      { key: 'm4', title: 'Módulo 4: Dias, Meses e Estações', color: 'var(--color-bg-1)' },
+      { key: 'm5', title: 'Módulo 5: Família', color: 'var(--color-bg-7)' },
+      { key: 'm6', title: 'Módulo 6: Escola', color: 'var(--color-bg-2)' },
+      { key: 'm7', title: 'Módulo 7: Casa', color: 'var(--color-bg-5)' },
+      { key: 'm8', title: 'Módulo 8: Corpo Humano e Saúde', color: 'var(--color-bg-4)' },
+      { key: 'm9', title: 'Módulo 9: Comida e Bebidas', color: 'var(--color-bg-6)' },
+      { key: 'm10', title: 'Módulo 10: Vestuário', color: 'var(--color-bg-3)' },
+      { key: 'm11', title: 'Módulo 11: Verbos Básicos', color: 'var(--color-bg-8)' },
+      { key: 'm12', title: 'Módulo 12: Comunicação Básica', color: 'var(--color-bg-2)' },
+    ],
+    vocabulary: {
+      alfabeto: 'A B C D E F G H I J K L M N O P Q R S T U V W X Y Z'.split(' '),
+      apresentacao: [
+        'Olá','Bom dia','Boa tarde','Boa noite','Como te chamas?','Chamo-me...','Quantos anos tens?','Tenho... anos','De onde és?','Sou de...'
+      ],
+      numeros: {
+        base: ['um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','catorze','quinze','dezasseis','dezassete','dezoito','dezanove','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa','cem']
+      },
+      cores: ['vermelho','azul','amarelo','verde','laranja','roxo','cor-de-rosa','castanho','preto','branco','cinzento'],
+      dias_semana: ['segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado','domingo'],
+      meses: ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],
+      estacoes: ['primavera','verão','outono','inverno'],
+      familia: ['pai','mãe','irmão','irmã','avô','avó','tio','tia','primo','prima','filho','filha'],
+      escola: [
+        'lápis','caneta','borracha','régua','caderno','livro','mochila','estojo',
+        'mesa','cadeira','quadro','computador','professor','aluno',
+        'Matemática','Português','Inglês','História','Geografia','Ciências','Educação Física',
+        'biblioteca','sala de aula','recreio','cantina','ginásio'
+      ],
+      casa: [
+        'sala','cozinha','quarto','casa de banho','jardim','garagem',
+        'cama','sofá','mesa','cadeira','armário','frigorífico','fogão'
+      ],
+      corpo: [
+        'cabeça','olhos','nariz','boca','orelhas','cabelo','pescoço','ombros','braços','mãos','dedos','peito','barriga','costas','pernas','pés'
+      ],
+      sentimentos: ['feliz','triste','zangado','cansado','doente','com fome','com sede','com frio','com calor'],
+      comida: [
+        'pão','arroz','massa','batatas','carne','frango','peixe','ovos',
+        'maçã','banana','laranja','pera','uvas','morango',
+        'cenoura','alface','tomate',
+        'água','leite','sumo','chá','café'
+      ],
+      vestuario: [
+        'camisa','camisola','calças','saia','vestido','casaco','sapatos','botas','sandálias','chapéu','cachecol','luvas','meias'
+      ],
+      verbos_basicos: [
+        'ser','estar','ter','fazer','ir','vir','falar','comer','beber','estudar','ler','escrever','gostar','querer','poder'
+      ],
+      comunicacao: {
+        cumprimentos: ['Olá!','Bom dia!','Boa tarde!','Boa noite!','Adeus!','Até logo!','Até amanhã!'],
+        cortesia: ['Por favor','Obrigado','Obrigada','De nada','Com licença','Desculpa','Não faz mal'],
+        sala_aula: ['Não compreendo','Pode repetir, por favor?','Como se diz... em português?','Como se escreve?','Posso ir à casa de banho?']
+      }
+    },
+    grammar: {
+      artigos_def: ['o','a','os','as'],
+      artigos_indef: ['um','uma','uns','umas'],
+      pronomes: ['eu','tu','ele','ela','nós','vós','eles','elas'],
+      demonstrativos: [['este','esta','estes','estas'],['esse','essa','esses','essas'],['aquele','aquela','aqueles','aquelas']],
+      possessivos: [
+        ['meu','minha','meus','minhas'],
+        ['teu','tua','teus','tuas'],
+        ['seu','sua','seus','suas']
+      ]
+    }
+  };
+
+  // Emoji/ícones para vocabulário (associações visuais offline)
+  const ICONS = {
+    'pai':'👨','mãe':'👩','irmão':'👦','irmã':'👧','avô':'👴','avó':'👵','tio':'🧔','tia':'👩','primo':'👦','prima':'👧','filho':'👦','filha':'👧',
+    'lápis':'✏️','caneta':'🖊️','borracha':'🧽','régua':'📏','caderno':'📒','livro':'📚','mochila':'🎒','estojo':'🧰','mesa':'🛋️','cadeira':'🪑','quadro':'🖼️','computador':'💻','professor':'👨‍🏫','aluno':'👩‍🎓',
+    'sala':'🛋️','cozinha':'🍳','quarto':'🛏️','casa de banho':'🚽','jardim':'🌳','garagem':'🚗','cama':'🛏️','sofá':'🛋️','armário':'🗄️','frigorífico':'🧊','fogão':'🍳',
+    'cabeça':'🙂','olhos':'👀','nariz':'👃','boca':'👄','orelhas':'👂','cabelo':'💇','pescoço':'🧍','ombros':'🧍','braços':'💪','mãos':'✋','dedos':'☝️','peito':'🧍','barriga':'🧍','costas':'🧍','pernas':'🦵','pés':'🦶',
+    'feliz':'🙂','triste':'😢','zangado':'😠','cansado':'😴','doente':'🤒','com fome':'🍽️','com sede':'🥤','com frio':'🥶','com calor':'🥵',
+    'pão':'🥖','arroz':'🍚','massa':'🍝','batatas':'🥔','carne':'🍖','frango':'🍗','peixe':'🐟','ovos':'🥚','maçã':'🍎','banana':'🍌','laranja':'🍊','pera':'🍐','uvas':'🍇','morango':'🍓','cenoura':'🥕','alface':'🥬','tomate':'🍅','água':'💧','leite':'🥛','sumo':'🧃','chá':'🍵','café':'☕',
+    'camisa':'👔','camisola':'👕','calças':'👖','saia':'👗','vestido':'👗','casaco':'🧥','sapatos':'👞','botas':'🥾','sandálias':'🩴','chapéu':'🎩','cachecol':'🧣','luvas':'🧤','meias':'🧦',
+    'primavera':'🌸','verão':'☀️','outono':'🍂','inverno':'❄️',
+    'sol':'☀️','chuva':'🌧️','vento':'🌬️','neve':'❄️',
+    'Olá':'👋','Bom dia':'🌅','Boa tarde':'🌇','Boa noite':'🌙','Adeus':'👋','Até logo':'👋','Até amanhã':'⏭️',
+    'ser':'👤','estar':'📍','ter':'📦','fazer':'🛠️','ir':'🚶','vir':'🏃','falar':'🗣️','comer':'🍽️','beber':'🥤','estudar':'📚','ler':'📖','escrever':'✍️','gostar':'❤️','querer':'⭐','poder':'💪',
+    'vermelho':'🔴','azul':'🔵','amarelo':'🟡','verde':'🟢','laranja':'🟠','roxo':'🟣','cor-de-rosa':'🌸','castanho':'🟤','preto':'⚫','branco':'⚪','cinzento':'⚪'
+  };
+
+  // =========================
+  // UTILITÁRIOS
+  // =========================
+  const $ = (s, el=document) => el.querySelector(s);
+  const $$ = (s, el=document) => Array.from(el.querySelectorAll(s));
+  const rnd = (min, max) => Math.floor(Math.random()*(max-min+1))+min;
+  const shuffle = (arr) => arr.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
+  const choice = (arr) => arr[rnd(0, arr.length-1)];
+  const uniq = (arr) => Array.from(new Set(arr));
+
+  function speak(text) {
+    try {
+      const utter = new SpeechSynthesisUtterance(text);
+      // Tentar voz pt-PT
+      const voices = speechSynthesis.getVoices();
+      const pt = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('pt') && v.name.toLowerCase().includes('pt')); 
+      if (pt) utter.voice = pt; else utter.lang = 'pt-PT';
+      speechSynthesis.speak(utter);
+    } catch (e) {
+      // silencioso se indisponível
+    }
+  }
+
+  function toTitle(s) { return s.charAt(0).toUpperCase()+s.slice(1); }
+
+  // Gerar números por extenso (pt_PT) 1-100
+  function numerosPt1a100() {
+    const base = {
+      0: '', 1:'um',2:'dois',3:'três',4:'quatro',5:'cinco',6:'seis',7:'sete',8:'oito',9:'nove',
+      10:'dez',11:'onze',12:'doze',13:'treze',14:'catorze',15:'quinze',16:'dezasseis',17:'dezassete',18:'dezoito',19:'dezanove',
+      20:'vinte',30:'trinta',40:'quarenta',50:'cinquenta',60:'sessenta',70:'setenta',80:'oitenta',90:'noventa',100:'cem'
+    };
+    const list=[];
+    for (let i=1;i<=100;i++){
+      if (base[i]) { list.push(base[i]); continue; }
+      const d = Math.floor(i/10)*10; const u=i%10;
+      list.push(base[d] + ' e ' + base[u]);
+    }
+    return list;
+  }
+
+  const NUM_EXTENSO = numerosPt1a100();
+
+  // Cores para pontos
+  const COLOR_MAP = {
+    'vermelho':'#DB4545','azul':'#1FB8CD','amarelo':'#D2BA4C','verde':'#5D878F','laranja':'#FFC185','roxo':'#944454','cor-de-rosa':'#ECEBD5','castanho':'#964325','preto':'#13343B','branco':'#ffffff','cinzento':'#a7a9a9'
+  };
+
+  // =========================
+  // ESTADO (sem armazenamento local)
+  // =========================
+  const state = {
+    route: '#/inicio',
+    theme: 'auto',
+    progress: {
+      modules: {}, // p.ex.: { m1: {done: 0, total: 16, stars: 0, badges: []}, ... }
+      overall: { done: 0, total: 0, stars: 0 }
+    }
+  };
+
+  // Inicializar progresso por módulo (alvo ~16 exercícios por módulo)
+  DATA.modules.forEach(m => {
+    state.progress.modules[m.key] = { done: 0, total: 16, stars: 0, badges: [] };
+  });
+  state.progress.overall.total = DATA.modules.reduce((a,m)=>a+state.progress.modules[m.key].total,0);
+
+  function updateOverallProgress() {
+    const p = state.progress;
+    $('#overallProgress').style.width = Math.round((p.overall.done / p.overall.total)*100) + '%';
+    $('#overallPct').textContent = Math.round((p.overall.done / p.overall.total)*100) + '%';
+    $('#overallStars').textContent = p.overall.stars;
+  }
+
+  function award(moduleKey, amount=1) {
+    const m = state.progress.modules[moduleKey];
+    if (!m) return;
+    m.done = Math.min(m.total, m.done + 1);
+    state.progress.overall.done = Object.values(state.progress.modules).reduce((a,x)=>a+x.done,0);
+    // Estrelas: a cada 4 exercícios completos
+    const starsBefore = m.stars;
+    m.stars = Math.floor(m.done / 4);
+    const gained = m.stars - starsBefore;
+    if (gained>0) state.progress.overall.stars += gained;
+    updateOverallProgress();
+  }
+
+  function addBadge(moduleKey, badge) {
+    const m = state.progress.modules[moduleKey];
+    if (!m) return;
+    if (!m.badges.includes(badge)) m.badges.push(badge);
+  }
+
+  // =========================
+  // NAVEGAÇÃO / ROUTER
+  // =========================
+  function buildNav() {
+    const nav = $('#nav');
+    nav.innerHTML = '';
+    const home = document.createElement('a'); home.href = '#/inicio'; home.textContent = 'Início'; nav.appendChild(home);
+    DATA.modules.forEach((mod, idx) => {
+      const a = document.createElement('a');
+      a.href = `#/modulo/${mod.key}`;
+      a.textContent = mod.title;
+      nav.appendChild(a);
+    });
+  }
+
+  function setActiveNav() {
+    $$('#sidebar .nav a').forEach(a => a.classList.remove('active'));
+    const link = $(`#sidebar .nav a[href="${state.route}"]`) || $(`#sidebar .nav a[href^="${state.route}"]`);
+    if (link) link.classList.add('active');
+  }
+
+  function routeTo(hash) {
+    state.route = hash || '#/inicio';
+    setActiveNav();
+    renderRoute();
+  }
+
+  window.addEventListener('hashchange', () => routeTo(location.hash));
+
+  // =========================
+  // RENDERIZAÇÃO DE PÁGINAS
+  // =========================
+  const container = document.getElementById('routeContainer');
+
+  function breadcrumb(parts) {
+    return `<div class="breadcrumb">${parts.map((p,i)=> i<parts.length-1 ? `<a href="${p.href}">${p.label}</a>` : `<span>${p.label}</span>`).join(' &gt; ')}</div>`;
+  }
+
+  function renderHome() {
+    const cards = DATA.modules.map((m, i) => `
+      <div class="card module-card" style="border-top-color:${m.color}">
+        <div class="card__body">
+          <h3>${m.title}</h3>
+          <p>Objetivos: aprender vocabulário essencial, praticar exercícios interativos e realizar um pequeno questionário. Ideal para iniciação (A1). Idades 10-15.</p>
+          <div class="flex justify-between items-center">
+            <div class="badge">Progresso: <strong>${state.progress.modules[m.key].done}/${state.progress.modules[m.key].total}</strong></div>
+            <a class="btn btn--primary" href="#/modulo/${m.key}">Começar</a>
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    container.innerHTML = `
+      ${breadcrumb([{href:'#/inicio',label:'Início'}])}
+      <div class="card" style="background: var(--brand-accent); border-color: var(--color-card-border)">
+        <div class="card__body">
+          <h1>Bem-vindo/a!</h1>
+          <p>Esta é uma aplicação para aprender Português (PLNM) nível A1. Usa linguagem simples, imagens (emoji), áudio com pronúncia e muitos exercícios com feedback imediato.</p>
+          <ul>
+            <li>Clique num módulo para começar.</li>
+            <li>Ganhe estrelas ⭐ e medalhas 🏅 ao completar atividades.</li>
+            <li>Use o botão Imprimir para obter fichas em papel.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="grid-cards mt-8">${cards}</div>
+    `;
+  }
+
+  // Componentes comuns
+  function flashcard(word) {
+    const icon = ICONS[word] || (word.length===1 ? '🔤' : '📘');
+    return `<div class="flashcard" role="button" tabindex="0" aria-label="${word}" data-say="${word}">
+      <div style="font-size:28px">${icon}</div>
+      <strong>${word}</strong>
+      <button class="btn btn--sm btn--secondary say" title="Ouvir">🔊 Ouvir</button>
+    </div>`;
+  }
+
+  function renderVocabList(words) {
+    return `<div class="flashcards">${words.map(w=>flashcard(w)).join('')}</div>`;
+  }
+
+  function attachSayHandlers(scope=document) {
+    scope.querySelectorAll('.flashcard .say').forEach(btn=>{
+      btn.addEventListener('click', (e)=>{
+        const w = btn.closest('.flashcard').dataset.say; speak(w);
+      });
+    });
+  }
+
+  // Exercícios genéricos
+  function mcq({moduleKey, prompt, options, correctIndex}) {
+    const div = document.createElement('div');
+    div.className='exercise-box';
+    div.innerHTML = `
+      <div class="exercise-header">
+        <div><strong>Pergunta:</strong> ${prompt}</div>
+        <div class="status status--info">Escolhe a opção correta</div>
+      </div>
+      <div class="answers"></div>
+    `;
+    const answers = $('.answers', div);
+    options.forEach((opt, i)=>{
+      const a = document.createElement('div'); a.className='answer'; a.textContent = opt;
+      a.addEventListener('click', ()=>{
+        if (a.classList.contains('correct') || a.classList.contains('wrong')) return;
+        if (i===correctIndex) { a.classList.add('correct');
+          award(moduleKey);
+        } else { a.classList.add('wrong'); }
+      });
+      answers.appendChild(a);
+    })
+    return div;
+  }
+
+  function fillBlank({moduleKey, sentence, answer, placeholder='_____'} ){
+    const div = document.createElement('div'); div.className='exercise-box';
+    const id = Math.random().toString(36).slice(2,7);
+    div.innerHTML = `
+      <div class="exercise-header">
+        <div><strong>Completa:</strong> ${sentence.replace('___', `<span class=\"kbd\">${placeholder}</span>`)}</div>
+        <button class="btn btn--sm btn--outline" id="chk-${id}">Verificar</button>
+      </div>
+      <div class="exercise-area">
+        <input class="form-control" id="in-${id}" placeholder="Escreve aqui" />
+        <div id="fb-${id}"></div>
+      </div>`;
+    div.querySelector(`#chk-${id}`).addEventListener('click', ()=>{
+      const v = div.querySelector(`#in-${id}`).value.trim().toLowerCase();
+      const ok = v === answer.toLowerCase();
+      const fb = div.querySelector(`#fb-${id}`);
+      if (ok) { fb.innerHTML = '<div class="status status--success">Muito bem! ✅</div>'; award(moduleKey); }
+      else { fb.innerHTML = '<div class="status status--error">Tenta outra vez. ❌</div>'; }
+    });
+    return div;
+  }
+
+  function dragDrop({moduleKey, left, rightPairs}) {
+    const div = document.createElement('div'); div.className='exercise-box';
+    const shuffled = shuffle(rightPairs.map(p=>({label:p[1], key:p[0]})));
+    div.innerHTML = `
+      <div class="exercise-header">
+        <div><strong>Associa:</strong> arrasta e larga para combinar corretamente</div>
+        <div class="status status--info">Arrasta os cartões</div>
+      </div>
+      <div class="dd-container">
+        <div class="dd-col left"></div>
+        <div class="dd-col right"></div>
+      </div>
+    `;
+    const lcol = div.querySelector('.left');
+    left.forEach(key=>{
+      const slot = document.createElement('div'); slot.className='dd-item'; slot.textContent = key; slot.dataset.accept = key; slot.style.cursor='default'; slot.style.background='var(--color-secondary)';
+      // zona alvo
+      slot.classList.add('drop-zone');
+      lcol.appendChild(slot);
+    });
+    const rcol = div.querySelector('.right');
+    shuffled.forEach(obj=>{
+      const item = document.createElement('div'); item.className='dd-item'; item.textContent = obj.label; item.draggable = true; item.dataset.key=obj.key;
+      item.addEventListener('dragstart', e=>{ e.dataTransfer.setData('text/plain', obj.key); });
+      rcol.appendChild(item);
+    });
+    div.querySelectorAll('.drop-zone').forEach(zone=>{
+      zone.addEventListener('dragover', e=> e.preventDefault());
+      zone.addEventListener('drop', e=>{
+        e.preventDefault();
+        const k = e.dataTransfer.getData('text/plain');
+        if (zone.dataset.accept===k && !zone.dataset.filled) {
+          zone.dataset.filled='1';
+          zone.innerHTML = `<strong>${zone.textContent}</strong> ✅`;
+          award(moduleKey);
+        } else {
+          zone.classList.add('status'); zone.classList.add('status--error');
+          setTimeout(()=>{ zone.classList.remove('status','status--error'); }, 600);
+        }
+      });
+    });
+    return div;
+  }
+
+  function wordSearch({moduleKey, words, size=12}) {
+    // simples: coloca palavras horizontal/vertical
+    words = uniq(words).slice(0,8);
+    const grid = Array.from({length:size},()=>Array.from({length:size},()=>''));
+    const dirs = [[1,0],[0,1]]; // H e V
+    function canPlace(w, r, c, dr, dc){
+      for (let i=0;i<w.length;i++){
+        const nr=r+i*dr, nc=c+i*dc; if (nr<0||nc<0||nr>=size||nc>=size) return false;
+        const ch=grid[nr][nc]; if (ch && ch!==w[i].toUpperCase()) return false;
+      }
+      return true;
+    }
+    function place(w){
+      const up = w.toUpperCase();
+      for (let tries=0; tries<200; tries++){
+        const [dr,dc]=choice(dirs);
+        const r=rnd(0,size-1), c=rnd(0,size-1);
+        if (canPlace(up,r,c,dr,dc)){
+          for (let i=0;i<up.length;i++) grid[r+i*dr][c+i*dc]=up[i];
+          return true;
+        }
+      }
+      return false;
+    }
+    words.forEach(w=>place(w.replace(/[^A-Za-zÁÂÃÀÉÊÍÓÔÕÚÜÇáâãàéêíóôõúüç-]/g,'').replace(/-/g,'')));
+    const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    for (let r=0;r<size;r++) for (let c=0;c<size;c++) if (!grid[r][c]) grid[r][c]=letters[rnd(0,letters.length-1)];
+
+    const div = document.createElement('div'); div.className='exercise-box';
+    div.innerHTML = `
+      <div class="exercise-header">
+        <div><strong>Sopa de letras:</strong> clica nas letras para formar as palavras</div>
+        <button class="btn btn--sm btn--outline">Verificar</button>
+      </div>
+      <div class="exercise-area">
+        <div class="wordsearch-grid" style="grid-template-columns: repeat(${size}, 28px)"></div>
+        <div class="ws-legend">${words.map(w=>`<span class="badge" data-word="${w.toUpperCase()}">${w}</span>`).join(' ')}</div>
+        <div class="status" id="wsfb"></div>
+      </div>
+    `;
+    const gridEl = div.querySelector('.wordsearch-grid');
+    const sel=[];
+    for (let r=0;r<size;r++) for (let c=0;c<size;c++){
+      const cell = document.createElement('div'); cell.className='ws-cell'; cell.textContent=grid[r][c];
+      cell.addEventListener('click', ()=>{
+        cell.classList.toggle('selected');
+      });
+      gridEl.appendChild(cell);
+    }
+    const btn = div.querySelector('.btn');
+    btn.addEventListener('click', ()=>{
+      // verificar: ler todas as sequências contínuas H e V selecionadas
+      const selGrid = $$('.ws-cell', gridEl).map((cell,i)=>({cell, selected: cell.classList.contains('selected'), r: Math.floor(i/size), c: i%size, letter: cell.textContent}));
+      function collectSequences() {
+        const found=[];
+        // linhas
+        for (let r=0;r<size;r++){
+          let seq=''; let used=[];
+          for (let c=0;c<size;c++){
+            const item = selGrid[r*size+c];
+            if (item.selected){ seq+=item.letter; used.push(item); }
+            else { if (seq.length>1) found.push({word:seq, used}); seq=''; used=[]; }
+          }
+          if (seq.length>1) found.push({word:seq, used});
+        }
+        // colunas
+        for (let c=0;c<size;c++){
+          let seq=''; let used=[];
+          for (let r=0;r<size;r++){
+            const item = selGrid[r*size+c];
+            if (item.selected){ seq+=item.letter; used.push(item); }
+            else { if (seq.length>1) found.push({word:seq, used}); seq=''; used=[]; }
+          }
+          if (seq.length>1) found.push({word:seq, used});
+        }
+        return found;
+      }
+      const foundSeqs = collectSequences();
+      let hits=0;
+      foundSeqs.forEach(seq=>{
+        const w = words.find(x=>x.toUpperCase()===seq.word);
+        if (w) { hits++; seq.used.forEach(u=>u.cell.style.background='var(--color-bg-3)'); award(moduleKey); const badge = div.querySelector(`.badge[data-word="${w.toUpperCase()}"]`); if (badge) badge.style.opacity=0.5; }
+      })
+      const fb = div.querySelector('#wsfb');
+      if (hits>0) fb.className='status status--success'; else fb.className='status status--error';
+      fb.textContent = hits>0 ? 'Ótimo! Encontraste algumas palavras.' : 'Ainda não. Seleciona letras consecutivas na mesma linha ou coluna.';
+    });
+    return div;
+  }
+
+  function memoryGame({moduleKey, pairs}) {
+    pairs = shuffle(pairs).slice(0,8); // 8 pares
+    const cards = shuffle(pairs.flatMap(([a,b])=>[
+      {type:'word', key:a, label:a}, {type:'icon', key:a, label: ICONS[a] || '🔤'}
+    ]));
+    const div = document.createElement('div'); div.className='exercise-box';
+    div.innerHTML = `
+      <div class="exercise-header"><div><strong>Jogo da memória:</strong> encontra os pares</div></div>
+      <div class="memory-grid"></div>
+      <div class="status" id="memfb"></div>
+    `;
+    const grid = div.querySelector('.memory-grid');
+    let first=null, second=null, found=0;
+    cards.forEach((c,i)=>{
+      const el = document.createElement('button'); el.className='memory-card'; el.textContent='?'; el.setAttribute('aria-label','carta');
+      el.addEventListener('click', ()=>{
+        if (el.classList.contains('revealed') || second) return;
+        el.classList.add('revealed'); el.textContent = c.label;
+        if (!first) { first={el, c}; }
+        else { second={el, c};
+          if (first.c.key===second.c.key && first.c.type!==second.c.type) {
+            found++; award(moduleKey);
+            first=null; second=null;
+          } else {
+            setTimeout(()=>{ first.el.classList.remove('revealed'); first.el.textContent='?'; second.el.classList.remove('revealed'); second.el.textContent='?'; first=null; second=null; }, 650);
+          }
+        }
+        if (found===pairs.length) { div.querySelector('#memfb').className='status status--success'; div.querySelector('#memfb').textContent='Excelente! Todos os pares encontrados.'; addBadge(moduleKey,'🧠 Memória'); }
+      });
+      grid.appendChild(el);
+    });
+    return div;
+  }
+
+  function crossword({moduleKey, words}) {
+    // Cruzadinha simples: linhas horizontais em grelha, com numeração e verificação
+    words = uniq(words).slice(0,6);
+    const maxLen = Math.max(...words.map(w=>w.length));
+    const rows = words.length, cols = Math.max(maxLen, 6);
+    const div = document.createElement('div'); div.className='exercise-box';
+    div.innerHTML = `
+      <div class="exercise-header">
+        <div><strong>Palavras cruzadas (cruzadinha):</strong> preenche as palavras</div>
+        <button class="btn btn--sm btn--outline">Verificar</button>
+      </div>
+      <div class="exercise-area">
+        <div class="cross-grid" style="grid-template-columns: repeat(${cols}, 36px)"></div>
+        <ol>${words.map((w,i)=>`<li>${'—'.repeat(Math.min(10,w.length))} (${w.length} letras)</li>`).join('')}</ol>
+        <div class="status" id="crfb"></div>
+      </div>
+    `;
+    const grid = div.querySelector('.cross-grid');
+    const inputs=[];
+    words.forEach((w, r)=>{
+      for (let c=0;c<cols;c++){
+        const cell = document.createElement('div'); cell.className='cross-cell';
+        if (c<w.length) {
+          cell.innerHTML = `<span class="cross-num">${r+1}</span><input maxlength="1" data-row="${r}" data-col="${c}" />`;
+        }
+        grid.appendChild(cell);
+      }
+    });
+    const btn = div.querySelector('.btn');
+    btn.addEventListener('click', ()=>{
+      let ok=0;
+      words.forEach((w,r)=>{
+        const guess = Array.from({length:w.length}).map((_,c)=>{
+          const el = grid.children[r*cols + c].querySelector('input');
+          return (el.value||'').toLowerCase();
+        }).join('');
+        if (guess === w.toLowerCase()) { ok++; for (let c=0;c<w.length;c++){ const el = grid.children[r*cols+c].querySelector('input'); el.style.background='rgba(var(--color-success-rgb),0.12)'; } award(moduleKey); }
+      });
+      const fb = div.querySelector('#crfb');
+      if (ok>0) { fb.className='status status--success'; fb.textContent='Muito bem! Continua.'; }
+      else { fb.className='status status--error'; fb.textContent='Há erros. Verifica as letras.'; }
+    });
+    return div;
+  }
+
+  // Módulos específicos
+  function renderModule(key) {
+    const mod = DATA.modules.find(m=>m.key===key);
+    if (!mod) { container.textContent='Módulo não encontrado.'; return; }
+
+    // Conteúdos por módulo
+    const parts = [];
+    if (key==='m1') {
+      // Alfabeto e Fonética
+      const letras = DATA.vocabulary.alfabeto;
+      const intro = `<p>Aprende o alfabeto português. Clica numa letra para ouvir a pronúncia. Depois, pratica com exercícios.</p>`;
+      const alphaGrid = `<div class="flashcards">${letras.map(l=>`<div class="flashcard" data-say="${l}"><div style="font-size:28px">🔤</div><strong>${l}</strong><button class="btn btn--sm btn--secondary say">🔊 Ouvir</button></div>`).join('')}</div>`;
+
+      const ex1 = mcq({
+        moduleKey:key,
+        prompt:'Que letra ouves? (clica 🔊)',
+        options: shuffle([choice(letras), choice(letras), choice(letras), choice(letras)]),
+        correctIndex: 0 // vamos sobrepor abaixo com áudio
+      });
+      // reproduzir a primeira opção como alvo
+      const target = ex1.querySelectorAll('.answer')[0].textContent; setTimeout(()=>speak(target), 300);
+
+      // Drag-drop: letra -> palavra inicial
+      const palavrasAmostra = ['pão','peixe','livro','maçã','casa','mesa','cadeira','banana','tio','carne'];
+      const left = letras.slice(0,8);
+      const pairs = left.map(l=>[l, (palavrasAmostra.find(w=>w.startsWith(l.toLowerCase()))||l)]);
+
+      const ex2 = dragDrop({ moduleKey:key, left, rightPairs:pairs });
+      const ex3 = wordSearch({ moduleKey:key, words: letras.slice(0,6).map(x=>x) , size:10 });
+      const ex4 = memoryGame({ moduleKey:key, pairs: letras.slice(0,10).map(l=>[l,l]) });
+
+      parts.push(`
+        ${breadcrumb([{href:'#/inicio',label:'Início'},{href:`#/modulo/${key}`, label:mod.title}])}
+        <div class="card"><div class="card__body"><h2>${mod.title}</h2>${intro}</div></div>
+        <div class="card mt-8"><div class="card__body"><h3>Alfabeto</h3>${alphaGrid}</div></div>
+      `);
+      container.innerHTML = parts.join('') + `<div id="exArea"></div>`;
+      const exArea = $('#exArea');
+      exArea.appendChild(ex1);
+      exArea.appendChild(ex2);
+      exArea.appendChild(ex3);
+      exArea.appendChild(ex4);
+      attachSayHandlers(container);
+      addBadge(key,'🔤 Alfabeto');
+      return;
+    }
+
+    if (key==='m2') {
+      // Apresentação pessoal
+      const voc = DATA.vocabulary.apresentacao;
+      const intro = `<p>Aprende a cumprimentar, dizer o teu nome, idade e nacionalidade. Pratica perguntas e respostas.</p>`;
+      const dialogo = `
+        <div class="card mt-8"><div class="card__body">
+          <h3>Diálogo modelo</h3>
+          <p><strong>A:</strong> Olá! Como te chamas?<br />
+             <strong>B:</strong> Olá! Chamo-me Ana. E tu?<br />
+             <strong>A:</strong> Chamo-me João. Quantos anos tens?<br />
+             <strong>B:</strong> Tenho doze anos. E tu?<br />
+             <strong>A:</strong> Tenho treze anos. De onde és?<br />
+             <strong>B:</strong> Sou de Braga.</p>
+        </div></div>`;
+
+      const ex1 = fillBlank({ moduleKey:key, sentence:'Olá! ___ te chamas?', answer:'Como' });
+      const ex2 = fillBlank({ moduleKey:key, sentence:'Chamo-me ___.', answer:'...' , placeholder:'(o teu nome)' });
+      const pares = [
+        ['Como te chamas?','Chamo-me...'],
+        ['Quantos anos tens?','Tenho... anos'],
+        ['De onde és?','Sou de...']
+      ];
+      const ex3 = dragDrop({ moduleKey:key, left: pares.map(p=>p[0]), rightPairs: pares.map(p=>[p[0],p[1]]) });
+      const ex4 = mcq({ moduleKey:key, prompt:'Escolhe o cumprimento adequado para a manhã', options:['Boa noite','Bom dia','Até logo','Adeus'], correctIndex:1 });
+      const ex5 = memoryGame({ moduleKey:key, pairs: [['Olá','👋'],['Bom dia','🌅'],['Boa tarde','🌇'],['Boa noite','🌙'],['Adeus','👋'],['Até logo','👋']] });
+      const ex6 = wordSearch({ moduleKey:key, words: ['Olá','Bom','dia','noite','Adeus'].map(w=>w.replace(' ','')), size:10 });
+
+      parts.push(`
+        ${breadcrumb([{href:'#/inicio',label:'Início'},{href:`#/modulo/${key}`, label:mod.title}])}
+        <div class="card"><div class="card__body"><h2>${mod.title}</h2>${intro}</div></div>
+        <div class="card mt-8"><div class="card__body"><h3>Vocabulário</h3>${renderVocabList(voc)}</div></div>
+        ${dialogo}
+      `);
+      container.innerHTML = parts.join('') + `<div id="exArea"></div>`;
+      const exArea = $('#exArea'); [ex1,ex2,ex3,ex4,ex5,ex6].forEach(x=>exArea.appendChild(x));
+      attachSayHandlers(container);
+      addBadge(key,'🙋 Apresentação');
+      return;
+    }
+
+    if (key==='m3') {
+      // Números e cores
+      const nums = NUM_EXTENSO; const cores = DATA.vocabulary.cores;
+      const intro = `<p>Aprende os números de 1 a 100 e as cores. Usa as atividades para praticar contar e identificar cores.</p>`;
+      const coresView = `<div class="flashcards">${cores.map(c=>`<div class="flashcard" data-say="${c}"><span class="color-dot" style="background:${COLOR_MAP[c]||'#ddd'}"></span><strong>${toTitle(c)}</strong><button class="btn btn--sm btn--secondary say">🔊 Ouvir</button></div>`).join('')}</div>`;
+
+      const ex1 = mcq({ moduleKey:key, prompt:'Como se diz 21?', options: shuffle(['vinte e um','dezanove','trinta e um','onze']), correctIndex: shuffle([0,1,2,3]).indexOf(0) });
+      const ex2 = fillBlank({ moduleKey:key, sentence:'Tenho ___ anos. (escreve por extenso 14)', answer:'catorze' });
+      const ex3 = dragDrop({ moduleKey:key, left:['vermelho','azul','verde','amarelo'], rightPairs:[['vermelho','🔴'],['azul','🔵'],['verde','🟢'],['amarelo','🟡']] });
+      const ex4 = wordSearch({ moduleKey:key, words: ['um','dois','três','quatro','cinco'] , size:10 });
+      const ex5 = memoryGame({ moduleKey:key, pairs: cores.map(c=>[c,ICONS[c]]).slice(0,8) });
+      const ex6 = mcq({ moduleKey:key, prompt:'Quanto é 7 + 5 (em português)?', options: shuffle(['doze','treze','onze','dez']), correctIndex: shuffle([0,1,2,3]).indexOf(0) });
+
+      parts.push(`${breadcrumb([{href:'#/inicio',label:'Início'},{href:
+        `#/modulo/${key}`,label:mod.title}])}
+        <div class="card"><div class="card__body"><h2>${mod.title}</h2>${intro}</div></div>
+        <div class="card mt-8"><div class="card__body"><h3>Cores</h3>${coresView}</div></div>`);
+      container.innerHTML = parts.join('') + `<div id="exArea"></div>`;
+      const exArea = $('#exArea'); [ex1,ex2,ex3,ex4,ex5,ex6].forEach(x=>exArea.appendChild(x));
+      attachSayHandlers(container);
+      addBadge(key,'🔢 Números & Cores');
+      return;
+    }
+
+    if (key==='m4') {
+      const dias = DATA.vocabulary.dias_semana; const meses = DATA.vocabulary.meses; const est = DATA.vocabulary.estacoes; const meteo = ['sol','chuva','vento','neve'];
+      const intro = `<p>Aprende os dias da semana, meses e as estações do ano. Associa o tempo meteorológico.</p>`;
+      const ex1 = dragDrop({ moduleKey:key, left: ['primavera','verão','outono','inverno'], rightPairs: [['primavera','🌸'],['verão','☀️'],['outono','🍂'],['inverno','❄️']] });
+      const ex2 = mcq({ moduleKey:key, prompt:'Que dia vem a seguir a terça-feira?', options:['domingo','quarta-feira','segunda-feira','quinta-feira'], correctIndex:1 });
+      const ex3 = wordSearch({ moduleKey:key, words: dias.slice(0,5).map(w=>w.replace('-','')), size:12 });
+      const ex4 = memoryGame({ moduleKey:key, pairs: est.map(e=>[e,ICONS[e]]) });
+      const ex5 = fillBlank({ moduleKey:key, sentence:'O mês antes de março é ___.', answer:'fevereiro' });
+
+      container.innerHTML = `${breadcrumb([{href:'#/inicio',label:'Início'},{href:`#/modulo/${key}`,label:mod.title}])}
+      <div class="card"><div class="card__body"><h2>${mod.title}</h2><p>${intro}</p></div></div>
+      <div id="exArea"></div>`;
+      const exArea = $('#exArea'); [ex1,ex2,ex3,ex4,ex5].forEach(x=>exArea.appendChild(x));
+      addBadge(key,'📅 Calendário');
+      return;
+    }
+
+    if (key==='m5') {
+      const fam = DATA.vocabulary.familia;
+      const intro = `<p>Aprende os membros da família e usa os determinantes possessivos: meu/minha, teu/tua.</p>`;
+      const ex1 = dragDrop({ moduleKey:key, left: ['pai','mãe','irmão','irmã','avô','avó'], rightPairs: ['pai','mãe','irmão','irmã','avô','avó'].map(w=>[w,ICONS[w]]) });
+      const ex2 = fillBlank({ moduleKey:key, sentence:'Ela é a ___ irmã.', answer:'minha' });
+      const ex3 = mcq({ moduleKey:key, prompt:'Escolhe o possessivo correto: ___ pai (tu)', options:['meu','teu','seu','minha'], correctIndex:1 });
+      const ex4 = wordSearch({ moduleKey:key, words: fam.slice(0,8), size:12 });
+      const ex5 = memoryGame({ moduleKey:key, pairs: fam.slice(0,8).map(w=>[w,ICONS[w]]) });
+
+      container.innerHTML = `${breadcrumb([{href:'#/inicio',label:'Início'},{href:`#/modulo/${key}`,label:mod.title}])}
+      <div class="card"><div class="card__body"><h2>${mod.title}</h2><p>${intro}</p></div></div>
+      <div id="exArea"></div>`;
+      const exArea = $('#exArea'); [ex1,ex2,ex3,ex4,ex5].forEach(x=>exArea.appendChild(x));
+      addBadge(key,'👪 Família');
+      return;
+    }
+
+    if (key==='m6') {
+      const esc = DATA.vocabulary.escola;
+      const intro = `<p>Objetos da escola, disciplinas e locais. Faz atividades de etiquetagem.</p>`;
+      const classroom = document.createElement('div'); classroom.className='exercise-box'; classroom.innerHTML = `
+        <div class="exercise-header"><div><strong>Etiqueta a sala de aula</strong></div><button class="btn btn--sm btn--outline" id="chk">Verificar</button></div>
+        <div class="classroom">
+          <div class="room-item" data-ans="mesa">🛋️ Mesa</div>
+          <div class="room-item" data-ans="cadeira">🪑 Cadeira</div>
+          <div class="room-item" data-ans="quadro">🖼️ Quadro</div>
+          <div class="room-item" data-ans="computador">💻 Computador</div>
+        </div>
+        <div class="mt-8">
+          <label class="form-label">Escreve a palavra correta para cada item (ex.: quadro):</label>
+          <div class="grid-cards" id="labels"></div>
+        </div>`;
+      const items = $$('.room-item', classroom);
+      const labels = $('#labels', classroom);
+      items.forEach((it,i)=>{
+        const card = document.createElement('div'); card.className='card'; card.innerHTML = `<div class="card__body"><strong>${it.textContent.split(' ')[1]}</strong><input class="form-control mt-8" placeholder="palavra" data-target="${it.dataset.ans}"/></div>`; labels.appendChild(card);
+      });
+      classroom.querySelector('#chk').addEventListener('click', ()=>{
+        let ok=0; labels.querySelectorAll('input').forEach(inp=>{ if (inp.value.trim().toLowerCase()===inp.dataset.target) { ok++; inp.style.borderColor='var(--color-success)'; } else inp.style.borderColor='var(--color-error)'; });
+        if (ok>0) { award(key); if (ok===items.length) addBadge(key,'🏫 Sala de Aula'); }
+      });
+
+      const ex2 = dragDrop({ moduleKey:key, left:['Matemática','Português','História','Geografia'], rightPairs:[['Matemática','📐'],['Português','📘'],['História','🏛️'],['Geografia','🌍']] });
+      const ex3 = wordSearch({ moduleKey:key, words: ['biblioteca','recreio','cantina','ginásio'], size:10 });
+
+      container.innerHTML = `${breadcrumb([{href:'#/inicio',label:'Início'},{href:`#/modulo/${key}`,label:mod.title}])}
+      <div class="card"><div class="card__body"><h2>${mod.title}</h2><p>${intro}</p></div></div>
+      <div id="exArea"></div>`;
+      const exArea = $('#exArea'); [classroom, ex2, ex3].forEach(x=>exArea.appendChild(x));
+      addBadge(key,'📚 Escola');
+      return;
+    }
+
+    if (key==='m7') {
+      const casa = DATA.vocabulary.casa;
+      const intro = `<p>Divisões da casa, móveis e preposições de localização.</p>`;
+      const house = document.createElement('div'); house.className='exercise-box'; house.innerHTML = `
+        <div class="exercise-header"><div><strong>Planta da casa</strong></div></div>
+        <div class="house">
+          <div class="room-item">Sala 🛋️</div>
+          <div class="room-item">Cozinha 🍳</div>
+          <div class="room-item">Quarto 🛏️</div>
+          <div class="room-item">Casa de banho 🚽</div>
+        </div>
+        <div class="mt-8">
+          <div class="form-group"><label class="form-label">Completa: O sofá está __ sala.</label><input class="form-control" id="p1" placeholder="em / na / no" /></div>
+          <div><button class="btn btn--sm btn--outline" id="chk">Verificar</button></div>
+          <div id="fb"></div>
+        </div>`;
+      house.querySelector('#chk').addEventListener('click', ()=>{
+        const v = house.querySelector('#p1').value.trim().toLowerCase();
+        const fb = house.querySelector('#fb');
+        if (v==='na') { fb.className='status status--success'; fb.textContent='Correto! O sofá está na sala.'; award(key); }
+        else { fb.className='status status--error'; fb.textContent='Quase... usa "na" sala.'; }
+      });
+
+      const ex2 = dragDrop({ moduleKey:key, left:['cama','sofá','mesa','cadeira'], rightPairs:[['cama','🛏️'],['sofá','🛋️'],['mesa','🍽️'],['cadeira','🪑']] });
+      const ex3 = wordSearch({ moduleKey:key, words: ['sala','cozinha','quarto','banho'], size:10 });
+
+      container.innerHTML = `${breadcrumb([{href:'#/inicio',label:'Início'},{href:`#/modulo/${key}`,label:mod.title}])}
+      <div class="card"><div class="card__body"><h2>${mod.title}</h2><p>${intro}</p></div></div><div id="exArea"></div>`;
+      const exArea = $('#exArea'); [house, ex2, ex3].forEach(x=>exArea.appendChild(x));
+      addBadge(key,'🏠 Casa');
+      return;
+    }
+
+    if (key==='m8') {
+      const corpo = DATA.vocabulary.corpo; const sentimentos = DATA.vocabulary.sentimentos;
+      const intro = `<p>Partes do corpo e saúde. Expressa como te sentes e onde dói.</p>`;
+      const ex1 = dragDrop({ moduleKey:key, left: ['cabeça','olhos','nariz','boca','orelhas'], rightPairs: ['cabeça','olhos','nariz','boca','orelhas'].map(w=>[w,ICONS[w]]) });
+      const ex2 = mcq({ moduleKey:key, prompt:'Completa: Dói-me a ___', options:['casa','cabeça','mesa','cadeira'], correctIndex:1 });
+      const ex3 = memoryGame({ moduleKey:key, pairs: sentimentos.map(s=>[s, ICONS[s]]) });
+      const ex4 = wordSearch({ moduleKey:key, words: ['mão','pé','perna','braço','olho'].map(w=>w.replace('ã','a').replace('ç','c')), size:10 });
+
+      container.innerHTML = `${breadcrumb([{href:'#/inicio',label:'Início'},{href:`#/modulo/${key}`,label:mod.title}])}
+      <div class="card"><div class="card__body"><h2>${mod.title}</h2><p>${intro}</p></div></div><div id="exArea"></div>`;
+      const exArea = $('#exArea'); [ex1,ex2,ex3,ex4].forEach(x=>exArea.appendChild(x));
+      addBadge(key,'🩺 Saúde');
+      return;
+    }
+
+    if (key==='m9') {
+      const comida = DATA.vocabulary.comida;
+      const intro = `<p>Comidas e bebidas, preferências e expressões no restaurante.</p>`;
+      const ex1 = dragDrop({ moduleKey:key, left: ['pão','arroz','massa','batatas'], rightPairs: [['pão','🥖'],['arroz','🍚'],['massa','🍝'],['batatas','🥔']] });
+      const ex2 = mcq({ moduleKey:key, prompt:'Completa: Eu ___ de peixe.', options:['gosto','gostas','gostam','gostamos'], correctIndex:0 });
+      const ex3 = fillBlank({ moduleKey:key, sentence:'Quero um ___ de laranja.', answer:'sumo' });
+      const ex4 = memoryGame({ moduleKey:key, pairs: comida.slice(0,10).map(w=>[w,ICONS[w]]) });
+
+      container.innerHTML = `${breadcrumb([{href:'#/inicio',label:'Início'},{href:`#/modulo/${key}`,label:mod.title}])}
+      <div class="card"><div class="card__body"><h2>${mod.title}</h2><p>${intro}</p></div></div><div id="exArea"></div>`;
+      const exArea = $('#exArea'); [ex1,ex2,ex3,ex4].forEach(x=>exArea.appendChild(x));
+      addBadge(key,'🍽️ Comida');
+      return;
+    }
+
+    if (key==='m10') {
+      const vest = DATA.vocabulary.vestuario;
+      const intro = `<p>Vestuário e combinações com cores e clima. Escolhe roupa adequada para cada situação.</p>`;
+      const ex1 = dragDrop({ moduleKey:key, left: ['camisa','camisola','calças','vestido'], rightPairs: [['camisa','👔'],['camisola','👕'],['calças','👖'],['vestido','👗']] });
+      const ex2 = mcq({ moduleKey:key, prompt:'Está a chover e faz frio. O que vestes?', options:['sandálias e t-shirt','casaco e botas','chapéu e meias','vestido leve'], correctIndex:1 });
+      const ex3 = memoryGame({ moduleKey:key, pairs: vest.slice(0,8).map(w=>[w,ICONS[w]]) });
+
+      container.innerHTML = `${breadcrumb([{href:'#/inicio',label:'Início'},{href:`#/modulo/${key}`,label:mod.title}])}
+      <div class="card"><div class="card__body"><h2>${mod.title}</h2><p>${intro}</p></div></div><div id="exArea"></div>`;
+      const exArea = $('#exArea'); [ex1,ex2,ex3].forEach(x=>exArea.appendChild(x));
+      addBadge(key,'🧥 Vestuário');
+      return;
+    }
+
+    if (key==='m11') {
+      const intro = `<p>Verbos básicos no presente do indicativo. Conjugações e frases simples.</p>`;
+      const tabela = `
+        <table class="table">
+          <thead><tr><th>Verbo</th><th>Eu</th><th>Tu</th><th>Ele/Ela</th><th>Nós</th><th>Vós</th><th>Eles/Elas</th></tr></thead>
+          <tbody>
+            <tr><td><strong>ser</strong></td><td>sou</td><td>és</td><td>é</td><td>somos</td><td>sois</td><td>são</td></tr>
+            <tr><td><strong>estar</strong></td><td>estou</td><td>estás</td><td>está</td><td>estamos</td><td>estais</td><td>estão</td></tr>
+            <tr><td><strong>ter</strong></td><td>tenho</td><td>tens</td><td>tem</td><td>temos</td><td>tendes</td><td>têm</td></tr>
+            <tr><td><strong>fazer</strong></td><td>faço</td><td>fazes</td><td>faz</td><td>fazemos</td><td>fazeis</td><td>fazem</td></tr>
+            <tr><td><strong>ir</strong></td><td>vou</td><td>vais</td><td>vai</td><td>vamos</td><td>ides</td><td>vão</td></tr>
+          </tbody>
+        </table>`;
+      const ex1 = mcq({ moduleKey:key, prompt:'Conjuga: Eu ___ (ser) aluno.', options:['sou','és','é','são'], correctIndex:0 });
+      const ex2 = mcq({ moduleKey:key, prompt:'Conjuga: Nós ___ (ir) à escola.', options:['vou','vamos','vais','vão'], correctIndex:1 });
+      const ex3 = fillBlank({ moduleKey:key, sentence:'Ela ___ (ter) dez anos.', answer:'tem' });
+      const ex4 = crossword({ moduleKey:key, words: ['sou','és','é','somos','sois','são'] });
+
+      container.innerHTML = `${breadcrumb([{href:'#/inicio',label:'Início'},{href:`#/modulo/${key}`,label:mod.title}])}
+      <div class="card"><div class="card__body"><h2>${mod.title}</h2><p>${intro}</p>${tabela}</div></div><div id="exArea"></div>`;
+      const exArea = $('#exArea'); [ex1,ex2,ex3,ex4].forEach(x=>exArea.appendChild(x));
+      addBadge(key,'🔤 Verbos');
+      return;
+    }
+
+    if (key==='m12') {
+      const intro = `<p>Comunicação básica: cumprimentos, despedidas, cortesia e pedir ajuda.</p>`;
+      const ex1 = dragDrop({ moduleKey:key, left: ['Por favor','Obrigado','Desculpa','Com licença'], rightPairs: [['Por favor','🙏'],['Obrigado','😊'],['Desculpa','😟'],['Com licença','🙇']] });
+      const ex2 = mcq({ moduleKey:key, prompt:'O que dizes quando não entendes?', options:['Adeus!','Não compreendo','Boa tarde!','Olá!'], correctIndex:1 });
+      const ex3 = memoryGame({ moduleKey:key, pairs: DATA.vocabulary.comunicacao.cumprimentos.slice(0,6).map(w=>[w, (ICONS[w.replace('!','')]||'👋')]) });
+
+      container.innerHTML = `${breadcrumb([{href:'#/inicio',label:'Início'},{href:`#/modulo/${key}`,label:mod.title}])}
+      <div class="card"><div class="card__body"><h2>${mod.title}</h2><p>${intro}</p></div></div><div id="exArea"></div>`;
+      const exArea = $('#exArea'); [ex1,ex2,ex3].forEach(x=>exArea.appendChild(x));
+      addBadge(key,'💬 Comunicação');
+      return;
+    }
+
+    // fallback
+    container.textContent = 'Conteúdo em construção.';
+  }
+
+  function renderGrammar() {
+    container.innerHTML = `${breadcrumb([{href:'#/inicio',label:'Início'},{href:'#/gramatica',label:'Gramática'}])}
+      <div class="card"><div class="card__body">
+        <h2>Gramática essencial (A1)</h2>
+        <h3>Artigos definidos</h3>
+        <p>${DATA.grammar.artigos_def.join(', ')}</p>
+        <h3>Artigos indefinidos</h3>
+        <p>${DATA.grammar.artigos_indef.join(', ')}</p>
+        <h3>Género e número</h3>
+        <p>Substantivos e adjetivos concordam em género (masculino/feminino) e número (singular/plural): o livro novo / a casa nova / os livros novos / as casas novas.</p>
+        <h3>Pronomes pessoais</h3>
+        <p>${DATA.grammar.pronomes.join(' • ')}</p>
+        <h3>Demonstrativos</h3>
+        <p>${DATA.grammar.demonstrativos.map(set=>set.join(', ')).join(' • ')}</p>
+        <h3>Possessivos</h3>
+        <p>${DATA.grammar.possessivos.map(set=>set.join(', ')).join(' • ')}</p>
+        <h3>Frase afirmativa e negativa</h3>
+        <p>Afirmativa: Eu gosto de maçã. Negativa: Eu não gosto de maçã.</p>
+        <h3>Estrutura básica da frase</h3>
+        <p><code>Sujeito + Verbo + Complemento</code> — Ex.: A Ana (S) come (V) uma maçã (C).</p>
+      </div></div>`;
+  }
+
+  function renderGlossary() {
+    // juntar todo o vocabulário
+    const all = [];
+    Object.entries(DATA.vocabulary).forEach(([k,v])=>{
+      if (Array.isArray(v)) v.forEach(w=>all.push({tema:k, palavra:w}));
+      else if (typeof v==='object') {
+        Object.values(v).forEach(arr=> arr.forEach(w=> all.push({tema:k, palavra:w})) );
+      }
+    });
+    // Acrescentar números 1-100
+    NUM_EXTENSO.forEach(w=>all.push({tema:'numeros', palavra:w}));
+
+    const htmlList = all.map(x=>`<div class="flashcard" title="Tema: ${x.tema}">${ICONS[x.palavra]||'📘'}<strong>${x.palavra}</strong></div>`).join('');
+
+    container.innerHTML = `${breadcrumb([{href:'#/inicio',label:'Início'},{href:'#/glossario',label:'Glossário'}])}
+    <div class="card"><div class="card__body">
+      <h2>Glossário</h2>
+      <div class="form-group"><label class="form-label">Pesquisar</label><input class="form-control" id="gsearch" placeholder="Escreve para filtrar"/></div>
+      <div class="form-group"><label class="form-label">Tema</label>
+        <select class="form-control" id="gtema">
+          <option value="">Todos</option>
+          ${Object.keys(DATA.vocabulary).map(k=>`<option value="${k}">${toTitle(k.replace('_',' '))}</option>`).join('')}
+        </select>
+      </div>
+      <div class="flashcards" id="glist">${htmlList}</div>
+    </div></div>`;
+
+    const list = $('#glist');
+    $('#gsearch').addEventListener('input', filter);
+    $('#gtema').addEventListener('change', filter);
+    function filter(){
+      const q = $('#gsearch').value.trim().toLowerCase();
+      const t = $('#gtema').value;
+      list.innerHTML = all.filter(x=> (!q || x.palavra.toLowerCase().includes(q)) && (!t || x.tema===t) ).map(x=>`<div class="flashcard" title="Tema: ${x.tema}">${ICONS[x.palavra]||'📘'}<strong>${x.palavra}</strong></div>`).join('');
+    }
+  }
+
+  function renderProgress() {
+    const rows = DATA.modules.map(m=>{
+      const pr = state.progress.modules[m.key];
+      const pct = Math.round((pr.done/pr.total)*100);
+      return `<tr><td>${m.title}</td><td><div class="progress-pill"><div class="progress-fill" style="width:${pct}%"></div></div></td><td>${pr.done}/${pr.total}</td><td>${'⭐'.repeat(pr.stars)}</td><td>${pr.badges.join(' ')}</td></tr>`;
+    }).join('');
+    container.innerHTML = `${breadcrumb([{href:'#/inicio',label:'Início'},{href:'#/progresso',label:'Progresso'}])}
+      <div class="card"><div class="card__body">
+        <h2>Progresso</h2>
+        <table class="table"><thead><tr><th>Módulo</th><th>Barra</th><th>Completado</th><th>Estrelas</th><th>Medalhas</th></tr></thead><tbody>${rows}</tbody></table>
+      </div></div>`;
+  }
+
+  function renderActivities() {
+    container.innerHTML = `${breadcrumb([{href:'#/inicio',label:'Início'},{href:'#/atividades',label:'Atividades'}])}
+    <div class="card"><div class="card__body">
+      <h2>Centro de Atividades</h2>
+      <p>Escolhe um módulo para praticar jogos: sopa de letras, memória e cruzadinhas.</p>
+      <div class="grid-cards">${DATA.modules.map(m=>`<div class="card"><div class="card__body"><h3>${m.title}</h3><a class="btn btn--primary" href="#/modulo/${m.key}">Abrir</a></div></div>`).join('')}</div>
+    </div></div>`;
+  }
+
+  function renderHelp() {
+    container.innerHTML = `${breadcrumb([{href:'#/inicio',label:'Início'},{href:'#/ajuda',label:'Ajuda'}])}
+      <div class="card"><div class="card__body">
+        <h2>Ajuda</h2>
+        <ul>
+          <li>Usa o menu para navegar entre módulos.</li>
+          <li>Clica nos cartões para ouvir a pronúncia (🔊).</li>
+          <li>As respostas dão feedback imediato. Tenta outra vez se estiver errado.</li>
+          <li>O progresso mantém-se enquanto a página estiver aberta.</li>
+          <li>Para imprimir, usa o botão com o ícone de impressora.</li>
+        </ul>
+      </div></div>`;
+  }
+
+  function renderRoute() {
+    const hash = state.route;
+    if (hash.startsWith('#/inicio')) return renderHome();
+    if (hash.startsWith('#/modulo/')) return renderModule(hash.split('/')[2]);
+    if (hash==='#/gramatica') return renderGrammar();
+    if (hash==='#/glossario') return renderGlossary();
+    if (hash==='#/progresso') return renderProgress();
+    if (hash==='#/atividades') return renderActivities();
+    if (hash==='#/ajuda') return renderHelp();
+    renderHome();
+  }
+
+  // =========================
+  // INICIALIZAÇÃO
+  // =========================
+  function init() {
+    buildNav();
+    document.getElementById('toggleMenu').addEventListener('click', ()=>{
+      const sb = document.getElementById('sidebar'); sb.classList.toggle('open');
+    });
+    document.getElementById('printBtn').addEventListener('click', ()=>window.print());
+
+    // Tema
+    $$('#sidebar [data-theme]').forEach(btn=>btn.addEventListener('click', ()=>{
+      const t = btn.dataset.theme; state.theme = t;
+      document.documentElement.removeAttribute('data-color-scheme');
+      if (t==='light' || t==='dark') document.documentElement.setAttribute('data-color-scheme', t);
+    }));
+
+    // Primeira rota
+    routeTo(location.hash || '#/inicio');
+    updateOverallProgress();
+
+    // Algumas cartas falantes podem precisar de carregar vozes
+    if (window.speechSynthesis) {
+      window.speechSynthesis.onvoiceschanged = ()=>{};
+    }
+  }
+
+  init();
+  </script>
+</body>
+</html>
