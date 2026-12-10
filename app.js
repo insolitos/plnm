@@ -1,0 +1,249 @@
+{
+const {LV,L,V,R,D,P}=window.PAF, C=window.CONJ;
+const $=s=>document.querySelector(s), app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const KEY='paf.v1';
+let S={lvl:'A1',done:{},box:{},streak:{last:'',n:0},dict:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function tick(){const t=today();if(S.streak.last===t)return;const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');S.streak.n=S.streak.last===ys?S.streak.n+1:1;S.streak.last=t;save()}
+
+/* ---------- voz (síntese de fala) ---------- */
+let VOICE=null, VNOTE='';
+function pickVoice(){
+ if(!('speechSynthesis' in window)){VNOTE='Este navegador não tem síntese de voz.';return}
+ const vs=speechSynthesis.getVoices();
+ VOICE=vs.find(v=>/pt[-_]PT/i.test(v.lang))||null;
+ if(!VOICE){const any=vs.find(v=>/^pt/i.test(v.lang));VOICE=any||null;VNOTE=any?'Não foi encontrada uma voz de português europeu neste dispositivo; está a ser usada a voz «'+any.name+'», que pode ter pronúncia do Brasil. Podes instalar a voz «Português (Portugal)» nas definições do sistema.':(vs.length?'Não há voz portuguesa instalada neste dispositivo. Instala «Português (Portugal)» nas definições de voz do sistema.':'')}else VNOTE='';
+}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+let RATE=1;
+function speak(t,rate){
+ if(!('speechSynthesis' in window))return;
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-PT';if(VOICE)u.voice=VOICE;u.rate=rate||RATE;speechSynthesis.speak(u)}catch(e){}
+}
+document.addEventListener('click',e=>{
+ const el=e.target.closest('.say li, td.say, span.say, p.say, i.say, b.say');
+ if(el&&!e.target.closest('button,a'))speak(el.textContent);
+});
+const voiceNote=()=>VNOTE?`<p class="warn small">${esc(VNOTE)}</p>`:'';
+
+/* ---------- correção ---------- */
+const norm=s=>s.toLowerCase().replace(/\s+/g,' ').replace(/[.!?;,«»"]+$/,'').trim();
+const bare=s=>norm(s).normalize('NFD').replace(/[̀-ͯ]/g,'');
+function check(input,acc){
+ const n=norm(input);if(!n)return {r:'empty'};
+ if(acc.some(a=>norm(a)===n))return {r:'ok'};
+ if(acc.some(a=>bare(a)===bare(n)))return {r:'accent'};
+ return {r:'no'};
+}
+const KEYS=['á','à','â','ã','ç','é','ê','í','ó','ô','õ','ú'];
+const keysHTML=()=>`<div class="keys" aria-label="Teclado de acentos">${KEYS.map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('')}</div>`;
+let lastInput=null;
+document.addEventListener('focusin',e=>{if(e.target.matches('input.t'))lastInput=e.target});
+document.addEventListener('mousedown',e=>{if(e.target.matches('[data-k]'))e.preventDefault()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||!lastInput)return;const i=lastInput,s=i.selectionStart??i.value.length,en=i.selectionEnd??s;i.value=i.value.slice(0,s)+b.dataset.k+i.value.slice(en);i.focus();i.setSelectionRange(s+1,s+1)});
+
+/* ---------- vistas ---------- */
+const lvlChips=(cur,attr)=>`<div class="lvls" role="group" aria-label="Nível">${LV.map(l=>`<button class="chip" ${attr}="${l.id}" aria-pressed="${l.id===cur}">${l.id}</button>`).join('')}</div>`;
+const lessonsOf=lv=>L.filter(l=>l.lv===lv);
+
+function vInicio(){
+ const lv=LV.find(l=>l.id===S.lvl), ls=lessonsOf(S.lvl), done=ls.filter(l=>S.done[l.id]>=70).length;
+ const next=ls.find(l=>!(S.done[l.id]>=70))||ls[0];
+ const allW=V.flatMap(d=>d.w.map(w=>w[0])), mastered=allW.filter(w=>(S.box[w]||0)>=4).length;
+ const total=L.filter(l=>S.done[l.id]>=70).length;
+ return `<section class="hero"><div>
+ <h1>Aprende português a fundo, ao teu ritmo.</h1>
+ <p class="muted">Gramática explicada com exemplos que podes ouvir, exercícios com correção imediata, verbos, vocabulário, ditados e leituras — da Iniciação ao nível Avançado, segundo a norma europeia.</p>
+ <p><b>O meu nível:</b></p>${lvlChips(S.lvl,'data-lv')}
+ <p class="small muted">${esc(lv.n)} — ${esc(lv.d)} Não sabes o teu nível? <a href="#teste">Faz o teste de nível.</a></p>
+ <div class="stats"><div class="stat"><b>${done}/${ls.length}</b><span class="small">lições ${esc(S.lvl)} concluídas</span></div><div class="stat"><b>${mastered}</b><span class="small">palavras dominadas</span></div><div class="stat"><b>${S.streak.n||0}</b><span class="small">dias seguidos</span></div></div>
+ <div class="row"><button class="btn" data-open="${next.id}">Continuar: ${esc(next.t)}</button><a class="btn g" href="#verbos" style="display:inline-flex;align-items:center;text-decoration:none">Treinar verbos</a></div>
+ </div>
+ <div class="tilebox">${tileSVG()}<div class="cap"><span class="small muted">Frase do dia — toca para ouvir</span><b class="say" role="button" tabindex="0">${esc(dayPhrase())}</b><span class="small muted">${total} lições concluídas em todos os níveis</span></div></div>
+ </section>
+ <h2 style="margin-top:36px">Lições de ${esc(S.lvl)}</h2>${lessonCards(ls)}`;
+}
+function dayPhrase(){const all=Object.values(D).flat();const d=new Date();const i=(d.getFullYear()*372+d.getMonth()*31+d.getDate())%all.length;return all[i]}
+function tileSVG(){
+ const t=`<g><rect width="100" height="100" fill="none" stroke="#fff" stroke-opacity=".35"/><path d="M0 0Q50 25 100 0M0 100Q50 75 100 100M0 0Q25 50 0 100M100 0Q75 50 100 100" fill="none" stroke="#fff" stroke-width="3" stroke-opacity=".85"/><circle cx="50" cy="50" r="17" fill="none" stroke="#fff" stroke-width="3"/><path d="M50 33L55 45 67 50 55 55 50 67 45 55 33 50 45 45Z" fill="#fff" fill-opacity=".9"/><circle cx="0" cy="0" r="9" fill="#fff" fill-opacity=".9"/><circle cx="100" cy="0" r="9" fill="#fff" fill-opacity=".9"/><circle cx="0" cy="100" r="9" fill="#fff" fill-opacity=".9"/><circle cx="100" cy="100" r="9" fill="#fff" fill-opacity=".9"/></g>`;
+ return `<svg aria-hidden="true" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice"><defs><pattern id="az" width="100" height="100" patternUnits="userSpaceOnUse">${t}</pattern><linearGradient id="sh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs><rect width="400" height="400" fill="#1d3fa0"/><rect width="400" height="400" fill="url(#az)"/><rect width="400" height="400" fill="url(#sh)"/></svg>`;
+}
+function lessonCards(ls){return `<div class="grid">${ls.map(l=>{const s=S.done[l.id]||0;return `<button class="card" data-open="${l.id}"><span class="tag">${esc(l.lv)} · ${esc(l.tag)}</span><b>${esc(l.t)}</b><span class="small muted">${l.ex.length} exercícios${s?` · melhor resultado ${s}%`:''}</span><span class="bar"><i style="width:${s}%"></i></span></button>`}).join('')}</div>`}
+
+let LF=null;
+function vLicoes(){const lv=LF||S.lvl;return `<h1>Lições</h1><p class="muted">Escolhe o nível. Toca nas frases sublinhadas para as ouvires.</p>${lvlChips(lv,'data-lf')}<p class="small muted">${esc(LV.find(l=>l.id===lv).d)}</p>${lessonCards(lessonsOf(lv))}`}
+
+function vLesson(id){
+ const l=L.find(x=>x.id===id);if(!l)return vLicoes();
+ return `<div class="lesson"><button class="back" data-go="licoes">← Todas as lições</button><p class="small muted">${esc(l.lv)} · ${esc(l.tag)}</p><h1>${esc(l.t)}</h1>${voiceNote()}${l.b}
+ <h2 style="margin-top:28px">Pratica</h2>${keysHTML()}<div id="exs">${l.ex.map((x,i)=>exHTML(x,i)).join('')}</div>
+ <div class="row"><button class="btn" id="fin" data-id="${l.id}">Ver resultado</button><span id="res" class="muted"></span></div></div>`;
+}
+function exHTML(x,i){
+ if(x.k==='mc')return `<div class="q" data-i="${i}"><b>${i+1}.</b> ${esc(x.q)}<div class="opts">${x.o.map((o,j)=>`<button class="opt" data-q="${i}" data-o="${j}">${esc(o)}</button>`).join('')}</div><div class="fb"></div></div>`;
+ return `<div class="q" data-i="${i}"><b>${i+1}.</b> ${esc(x.q)}<form class="row" data-g="${i}" style="margin-top:8px"><input class="t" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Resposta"><button class="btn g">Verificar</button></form><div class="fb"></div></div>`;
+}
+let ANS={};
+function markQ(i,ok,msg){const q=document.querySelector(`.q[data-i="${i}"]`),fb=q.querySelector('.fb');fb.className='fb '+(ok?'ok':'no');fb.textContent=msg;if(ANS[i]===undefined)ANS[i]=ok}
+
+/* verbos */
+let VB='ser', DR=null;
+function vVerbos(){
+ const c=C.conj(VB);
+ return `<h1>Verbos</h1><p class="muted">Conjugador com ${C.LIST.length} verbos frequentes (regulares e irregulares), segundo a norma europeia. Toca numa forma para a ouvir.</p>
+ <form class="row" id="vf"><input class="t" id="vin" list="vlist" value="${esc(VB)}" aria-label="Verbo" autocomplete="off"><datalist id="vlist">${C.LIST.map(v=>`<option value="${esc(v)}">`).join('')}</datalist><button class="btn">Conjugar</button><button class="btn g" type="button" id="drill">Treinar conjugação</button></form>
+ <div id="drillbox"></div>
+ ${c?`<h2 style="margin-top:20px">${esc(c.v)} <span class="small muted" style="font-family:inherit">${esc(c.g)}${c.irr?' · irregular':' · regular'}</span></h2>
+ <p class="small">Gerúndio: <b class="say">${esc(c.ger)}</b> · Particípio: <b class="say">${esc(c.part)}</b></p>
+ <div class="tenses">${c.T.map(([t,f])=>`<div class="tense"><h3>${esc(t)}</h3><table class="ctab">${f.map((x,i)=>`<tr><td>${esc(C.P[i])}</td><td class="say">${esc(x)}</td></tr>`).join('')}</table></div>`).join('')}
+ <div class="tense"><h3>Imperativo</h3><table class="ctab"><tr><th></th><th>afirmativo</th><th>negativo</th></tr>${c.imp.p.map((p,i)=>`<tr><td>${p}</td><td class="say">${esc(c.imp.a[i])}</td><td class="say">${esc(c.imp.n[i])}</td></tr>`).join('')}</table></div></div>
+ <p class="small muted">A forma «vós» é hoje pouco usada no português europeu corrente; aparece para referência. Em compostos usa-se o particípio: <i>tenho ${esc(c.part)}, tinha ${esc(c.part)}</i>.</p>`
+ :`<p class="warn">Este verbo ainda não está incluído. Escolhe um da lista.</p>`}`;
+}
+const DT=[0,1,2,3,4,5,6,7];
+function newDrill(){const v=C.LIST[Math.floor(Math.random()*C.LIST.length)],c=C.conj(v),ti=DT[Math.floor(Math.random()*DT.length)],pi=[0,1,2,3,5][Math.floor(Math.random()*5)];DR={v,t:c.T[ti][0],p:C.P[pi],a:c.T[ti][1][pi],n:(DR?DR.n:0),ok:(DR?DR.ok:0)};drawDrill()}
+function drawDrill(){const b=$('#drillbox');if(!b||!DR)return;b.innerHTML=`<div class="q"><p class="small muted">Treino · ${DR.ok}/${DR.n} certas</p><p><b>${esc(DR.v)}</b> — ${esc(DR.t)} — <b>${esc(DR.p)}</b></p>${keysHTML()}<form class="row" id="df"><input class="t" id="din" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Forma verbal"><button class="btn">Verificar</button><button class="btn g" type="button" id="dnext">Outro</button></form><div class="fb" id="dfb"></div></div>`;$('#din').focus()}
+
+/* vocabulário (Leitner, 5 caixas) */
+let DK=null, CARD=null, SHOW=false, DIR='pt';
+function vPalavras(){
+ if(DK)return vDeck();
+ return `<h1>Vocabulário</h1><p class="muted">Cartões com repetição espaçada: as palavras que sabes aparecem menos vezes; as que falhas voltam mais cedo.</p>
+ <div class="grid">${V.map(d=>{const m=d.w.filter(w=>(S.box[w[0]]||0)>=4).length;return `<button class="card" data-deck="${d.id}"><span class="tag">${esc(d.lv)} · ${d.w.length} palavras</span><b>${esc(d.t)}</b><span class="small muted">${m} dominadas</span><span class="bar"><i style="width:${Math.round(m/d.w.length*100)}%"></i></span></button>`}).join('')}</div>`;
+}
+function pickCard(d){const w=d.w.slice().sort((a,b)=>(S.box[a[0]]||0)-(S.box[b[0]]||0)||Math.random()-.5);const low=w.filter(x=>(S.box[x[0]]||0)===(S.box[w[0][0]]||0));return low[Math.floor(Math.random()*low.length)]}
+function vDeck(){
+ const d=V.find(x=>x.id===DK);if(!CARD)CARD=pickCard(d);
+ const cnt=[0,1,2,3,4,5].map(b=>d.w.filter(w=>(S.box[w[0]]||0)===b).length);
+ const front=DIR==='pt'?CARD[0]:CARD[1], back=DIR==='pt'?CARD[1]:CARD[0];
+ return `<button class="back" data-go="palavras">← Todos os temas</button><h1>${esc(d.t)}</h1>${voiceNote()}
+ <div class="row"><button class="chip" data-dir="pt" aria-pressed="${DIR==='pt'}">Português → inglês</button><button class="chip" data-dir="en" aria-pressed="${DIR==='en'}">Inglês → português</button></div>
+ <div class="flash"><b>${esc(front)}</b>${SHOW?`<span style="font-size:22px">${esc(back)}</span>`:'<span class="small" style="opacity:.8">Pensa na resposta e vira o cartão.</span>'}</div>
+ <div class="row">${SHOW?`<button class="btn g" data-know="0">Ainda não sei</button><button class="btn" data-know="1">Sabia!</button>`:`<button class="btn" id="flip">Virar cartão</button>`}<button class="btn g" id="hear">Ouvir em português</button></div>
+ <p class="small muted" style="margin-top:16px">Caixas de repetição (0 = nova, 5 = dominada)</p><div class="boxes">${cnt.map(c=>`<div><i style="height:${Math.round(c/d.w.length*100)}%"></i></div>`).join('')}</div><div class="row small muted" style="justify-content:space-between">${cnt.map((c,i)=>`<span>${i}: ${c}</span>`).join('')}</div>
+ <p class="small muted">As traduções em inglês são indicativas; o sentido completo depende do contexto.</p>`;
+}
+
+/* ditado */
+let DL=null, DS=null;
+function vOuvir(){
+ const lv=DL||S.lvl;if(!DS||DS.lv!==lv)DS={lv,i:0};const list=D[lv],s=list[DS.i%list.length];
+ return `<h1>Ditado</h1><p class="muted">Ouve a frase e escreve-a. A correção mostra palavra a palavra o que falta ou está diferente.</p>${voiceNote()}${lvlChips(lv,'data-dl')}
+ <div class="q"><p class="small muted">Frase ${DS.i%list.length+1} de ${list.length}</p><div class="row"><button class="btn" id="play">Ouvir</button><button class="btn g" id="slow">Ouvir devagar</button></div>${keysHTML()}
+ <form id="ditf"><input class="t" id="dit" style="width:100%" autocomplete="off" autocapitalize="sentences" spellcheck="false" aria-label="Escreve o que ouviste"><div class="row" style="margin-top:8px"><button class="btn">Corrigir</button><button class="btn g" type="button" id="dnx">Próxima frase</button></div></form><div class="fb" id="dres"></div></div>`;
+}
+function diffWords(a,b){
+ const A=a.split(/\s+/).filter(Boolean),B=b.split(/\s+/).filter(Boolean);
+ const k=w=>w.toLowerCase().replace(/[.,!?;:«»]/g,'');
+ const m=A.length,n=B.length,T=Array.from({length:m+1},()=>Array(n+1).fill(0));
+ for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)T[i][j]=k(A[i])===k(B[j])?T[i+1][j+1]+1:Math.max(T[i+1][j],T[i][j+1]);
+ let i=0,j=0,out=[],hit=0;
+ while(i<m&&j<n){if(k(A[i])===k(B[j])){out.push(`<span>${esc(A[i])}</span>`);hit++;i++;j++}else if(T[i+1][j]>=T[i][j+1]){out.push(`<span class="r" title="em falta">${esc(A[i])}</span>`);i++}else{out.push(`<span class="w" title="a mais ou diferente"><s>${esc(B[j])}</s></span>`);j++}}
+ while(i<m)out.push(`<span class="r">${esc(A[i++])}</span>`);while(j<n)out.push(`<span class="w"><s>${esc(B[j++])}</s></span>`);
+ return {h:out.join(' '),pct:Math.round(hit/m*100)};
+}
+
+/* leitura */
+function vLer(id){
+ if(id){const r=R.find(x=>x.id===id);return `<div class="lesson"><button class="back" data-go="ler">← Todas as leituras</button><p class="small muted">${r.lv}</p><h1>${esc(r.t)}</h1>${voiceNote()}<div class="row"><button class="btn g" data-read="${r.id}">Ouvir o texto</button></div><p style="font-size:19px;line-height:1.7">${esc(r.x)}</p><h2>Compreensão</h2><div id="exs">${r.q.map((x,i)=>exHTML({k:'mc',q:x.q,o:x.o},i)).join('')}</div></div>`}
+ return `<h1>Leitura</h1><p class="muted">Textos originais, um por nível, com perguntas de compreensão.</p><div class="grid">${R.map(r=>`<button class="card" data-rd="${r.id}"><span class="tag">${r.lv}</span><b>${esc(r.t)}</b><span class="small muted">${r.q.length} perguntas</span></button>`).join('')}</div>`;
+}
+
+/* teste de nível */
+let PT=null;
+function vTeste(){
+ if(!PT)return `<h1>Teste de nível</h1><p class="muted">Quinze perguntas, das mais fáceis às mais difíceis. No fim recebes uma sugestão de nível para orientar o teu estudo nesta app.</p><p class="note small">Este teste é apenas orientativo. O posicionamento oficial em PLNM é feito pela escola, com o teste de diagnóstico.</p><button class="btn" id="pstart">Começar</button>`;
+ if(PT.i<P.length){const x=P[PT.i];return `<h1>Teste de nível</h1><p class="muted">Pergunta ${PT.i+1} de ${P.length}</p><div class="q"><b>${esc(x.q)}</b><div class="opts">${x.o.map((o,j)=>`<button class="opt" data-pt="${j}">${esc(o)}</button>`).join('')}</div></div>`}
+ const by={};P.forEach((x,i)=>{by[x.lv]=(by[x.lv]||0)+(PT.a[i]===x.a?1:0)});
+ let sug='A1';for(const l of LV){if((by[l.id]||0)>=2)sug=LV[Math.min(LV.indexOf(l)+1,LV.length-1)].id;else{sug=l.id;break}}
+ return `<h1>Resultado</h1><p>Sugestão: começar pelo nível <b style="font-size:28px">${sug}</b>.</p><table class="ctab" style="max-width:420px">${LV.map(l=>`<tr><td>${l.id}</td><td>${by[l.id]||0} de 3 certas</td></tr>`).join('')}</table><p class="small muted">Critério: passa-se um nível com pelo menos 2 respostas certas em 3; a sugestão é o primeiro nível ainda não dominado.</p><div class="row"><button class="btn" data-setlv="${sug}">Estudar o nível ${sug}</button><button class="btn g" id="pagain">Repetir o teste</button></div>`;
+}
+
+/* professores */
+function vProf(){
+ const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+ return `<div class="lesson"><h1>Para professores e famílias</h1>
+ <p><b>Português a Fundo</b> é uma aplicação gratuita de estudo autónomo de Português Língua Não Materna (PLNM), pensada para alunos do ensino básico e secundário em Portugal. Segue a <b>norma europeia</b> do português e o <b>Acordo Ortográfico de 1990</b>.</p>
+ <h2>Organização por níveis</h2>
+ <p>Os conteúdos seguem os níveis de proficiência do Quadro Europeu Comum de Referência para as Línguas, tal como estão organizados no PLNM: <b>Nível Zero</b> e <b>Iniciação (A1, A2)</b>, <b>Intermédio (B1, B2)</b> e <b>Avançado (C1)</b>. Para A1, A2 e B1, os temas acompanham as Aprendizagens Essenciais de PLNM; B2 e C1 aprofundam estruturas que os alunos encontram no currículo de Português.</p>
+ <h2>O que a app faz</h2><ul>
+ <li><b>${L.length} lições</b> com explicação, exemplos audíveis e ${L.reduce((a,l)=>a+l.ex.length,0)} exercícios com correção e explicação.</li>
+ <li><b>Conjugador</b> de ${C.LIST.length} verbos em 9 tempos + imperativo, gerúndio e particípio, com treino aleatório.</li>
+ <li><b>${V.reduce((a,d)=>a+d.w.length,0)} palavras</b> em ${V.length} temas, com repetição espaçada (sistema de Leitner).</li>
+ <li><b>Ditados</b> com voz e correção palavra a palavra; <b>leituras</b> originais com perguntas; <b>teste de nível</b> orientativo.</li></ul>
+ <p class="note">Boas práticas aplicadas: prática de recuperação (responder antes de ver a solução), feedback imediato com explicação, repetição espaçada, input oral e escrito, foco na forma dentro de frases com sentido, e valorização das línguas de origem (glossário e falsos amigos).</p>
+ <h2>Voz</h2><p>A pronúncia usa a voz do próprio dispositivo. Para ouvir português europeu, instale a voz «Português (Portugal)» nas definições do sistema (Windows, macOS, iPadOS, Android, ChromeOS).</p>
+ <h2>Privacidade</h2><p>Não há contas nem recolha de dados. O progresso fica guardado apenas no navegador deste dispositivo.</p>
+ <h3>Copiar ou transferir o progresso</h3><p class="small muted">Copia este código para outro dispositivo e cola-o lá, na mesma caixa.</p>
+ <textarea id="pcode" aria-label="Código de progresso">${code}</textarea>
+ <div class="row"><button class="btn g" id="pcopy">Copiar código</button><button class="btn g" id="pload">Carregar código colado</button><button class="btn g" id="preset">Apagar progresso</button><span id="pmsg" class="small"></span></div>
+ <h2>Referências</h2><ul class="small">
+ <li>Portaria n.º 29/2025 — organização do PLNM no ensino básico (níveis Iniciação, Intermédio e Avançado; Nível Zero).</li>
+ <li>Portaria n.º 86/2025/1, de 6 de março — PLNM no ensino secundário.</li>
+ <li>Direção-Geral da Educação — Aprendizagens Essenciais de PLNM (A1, A2, B1), 2018; Perguntas frequentes sobre PLNM (2025).</li>
+ <li>Conselho da Europa — Quadro Europeu Comum de Referência para as Línguas (2001) e Volume Complementar (2020).</li>
+ <li>Resolução do Conselho de Ministros n.º 8/2011 — aplicação do AO90 no sistema educativo a partir de 2011-2012.</li></ul>
+ <p class="small muted">Uma criação <a href="https://www.jfborges.com" rel="noopener">TIC, Educação e WEB</a>. Encontrou um erro? Comunique-o para que possa ser corrigido.</p></div>`;
+}
+
+/* ---------- router ---------- */
+let VIEW='inicio', ARG=null;
+function render(){
+ ANS={};
+ const h=(location.hash||'#inicio').slice(1);
+ const m=h.match(/^(licao|leitura)-(.+)$/);
+ if(m){VIEW=m[1];ARG=m[2]}else{VIEW=['inicio','licoes','verbos','palavras','ouvir','ler','teste','professor'].includes(h)?h:'inicio';ARG=null}
+ const nav=VIEW==='licao'?'licoes':VIEW==='leitura'?'ler':VIEW;
+ document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+nav));
+ app.innerHTML=({inicio:vInicio,licoes:vLicoes,licao:()=>vLesson(ARG),verbos:vVerbos,palavras:vPalavras,ouvir:vOuvir,ler:()=>vLer(),leitura:()=>vLer(ARG),teste:vTeste,professor:vProf})[VIEW]();
+ if(VIEW==='verbos'&&DR)drawDrill();
+}
+const go=h=>{if(location.hash==='#'+h)render();else location.hash=h};
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+
+app.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ const d=t.dataset;
+ if(d.lv){S.lvl=d.lv;save();render();return}
+ if(d.lf){LF=d.lf;render();return}
+ if(d.open){go('licao-'+d.open);return}
+ if(d.go){if(d.go==='palavras'){DK=null;CARD=null}go(d.go);return}
+ if(d.setlv){S.lvl=d.setlv;save();PT=null;go('inicio');return}
+ if(d.q!==undefined){const ex=(VIEW==='licao'?L.find(l=>l.id===ARG).ex:R.find(r=>r.id===ARG).q)[+d.q];const ok=+d.o===ex.a;t.classList.add(ok?'ok':'no');markQ(+d.q,ok,ok?('Certo! '+(ex.e||'')).trim():'Ainda não. Tenta outra opção.');tick();return}
+ if(t.id==='fin'){const l=L.find(x=>x.id===d.id),n=l.ex.length,ok=Object.values(ANS).filter(Boolean).length,pct=Math.round(ok/n*100);const ans=Object.keys(ANS).length;$('#res').textContent=ans<n?`Respondeste a ${ans} de ${n}. Responde a todas para teres o resultado.`:`Acertaste à primeira ${ok} de ${n} (${pct}%). ${pct>=70?'Lição concluída!':'Revê a explicação e tenta de novo para chegares aos 70%.'}`;if(ans>=n){S.done[l.id]=Math.max(S.done[l.id]||0,pct);save()}return}
+ if(t.id==='drill'){newDrill();return}
+ if(t.id==='dnext'){newDrill();return}
+ if(d.deck){DK=d.deck;CARD=null;SHOW=false;render();return}
+ if(d.dir){DIR=d.dir;SHOW=false;render();return}
+ if(t.id==='flip'){SHOW=true;render();return}
+ if(t.id==='hear'){speak(CARD[0]);return}
+ if(d.know!==undefined){const w=CARD[0],b=S.box[w]||0;S.box[w]=d.know==='1'?Math.min(5,b+1):Math.max(0,b-2);save();tick();CARD=pickCard(V.find(x=>x.id===DK));SHOW=false;render();return}
+ if(d.dl){DL=d.dl;render();return}
+ if(t.id==='play'||t.id==='slow'){speak(D[DS.lv][DS.i%D[DS.lv].length],t.id==='slow'?.7:1);return}
+ if(t.id==='dnx'){DS.i++;render();return}
+ if(d.rd){go('leitura-'+d.rd);return}
+ if(d.read){speak(R.find(r=>r.id===d.read).x,.95);return}
+ if(t.id==='pstart'||t.id==='pagain'){PT={i:0,a:[]};render();return}
+ if(d.pt!==undefined){PT.a.push(+d.pt);PT.i++;render();return}
+ if(t.id==='pcopy'){const v=$('#pcode').value;navigator.clipboard?.writeText(v).then(()=>$('#pmsg').textContent='Copiado.',()=>{$('#pcode').select();$('#pmsg').textContent='Seleciona e copia manualmente.'});return}
+ if(t.id==='pload'){try{const o=JSON.parse(decodeURIComponent(escape(atob($('#pcode').value.trim()))));if(!o||typeof o!=='object'||!o.done)throw 0;S=Object.assign({lvl:'A1',done:{},box:{},streak:{last:'',n:0},dict:{}},o);save();$('#pmsg').textContent='Progresso carregado.'}catch(err){$('#pmsg').textContent='Código inválido.'}return}
+ if(t.id==='preset'){if(t.dataset.c){S={lvl:'A1',done:{},box:{},streak:{last:'',n:0},dict:{}};save();render()}else{t.dataset.c=1;t.textContent='Confirmar: apagar tudo'}return}
+});
+app.addEventListener('submit',e=>{
+ e.preventDefault();const f=e.target;
+ if(f.dataset.g!==undefined){const i=+f.dataset.g,ex=L.find(l=>l.id===ARG).ex[i],v=f.querySelector('input').value,r=check(v,ex.a);
+  if(r.r==='empty')return;
+  if(r.r==='ok')markQ(i,true,'Certo! '+(ex.e||''));
+  else if(r.r==='accent')markQ(i,false,'Quase! Atenção aos acentos: '+ex.a[0]+'. '+(ex.e||''));
+  else{markQ(i,false,'Ainda não. Tenta de novo.');if(f.dataset.tries){f.closest('.q').querySelector('.fb').textContent='Resposta: '+ex.a.join(' / ')+'. '+(ex.e||'')}f.dataset.tries=1}
+  tick();return}
+ if(f.id==='vf'){VB=$('#vin').value.trim().toLowerCase();if(VB==='por')VB='pôr';render();return}
+ if(f.id==='df'){const v=$('#din').value,r=check(v,[DR.a]),fb=$('#dfb');if(r.r==='empty')return;DR.n++;if(r.r==='ok'){DR.ok++;fb.className='fb ok';fb.textContent='Certo: '+DR.a}else{fb.className='fb no';fb.textContent=(r.r==='accent'?'Quase — atenção ao acento: ':'Forma correta: ')+DR.a}tick();const p=fb.parentNode.querySelector('.small');p.textContent=`Treino · ${DR.ok}/${DR.n} certas`;speak(DR.a);return}
+ if(f.id==='ditf'){const s=D[DS.lv][DS.i%D[DS.lv].length],r=diffWords(s,$('#dit').value);$('#dres').innerHTML=`<p class="diff">${r.h}</p><p>${r.pct}% das palavras certas. Original: <b>${esc(s)}</b></p><p class="small muted">Verde: palavra em falta. Riscado: palavra a mais ou diferente. Revê também maiúsculas e pontuação.</p>`;tick();return}
+});
+render();
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+}
