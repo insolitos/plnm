@@ -311,6 +311,8 @@ function vProf(){
  <li><b>${L.length} lições</b> com explicação, exemplos audíveis e ${L.reduce((a,l)=>a+l.ex.length,0)} exercícios com correção e explicação.</li>
  <li><b>Conjugador</b> de ${C.LIST.length} verbos em 9 tempos + imperativo, gerúndio e particípio, com treino aleatório.</li>
  <li><b>${V.reduce((a,d)=>a+d.w.length,0)} palavras</b> em ${V.length} temas, com repetição espaçada (sistema de Leitner).</li>
+ <li><b>Missões de comunicação</b> com situações da escola, áudio, pistas visuais e repetição de modelos.</li>
+ <li><b>Revisão dos erros</b> e portefólio «Já consigo…», com dados guardados localmente e exportáveis no relatório CSV.</li>
  <li><b>Ditados</b> com voz e correção palavra a palavra; <b>leituras</b> originais com perguntas; <b>teste de nível</b> orientativo.</li></ul>
  <p class="note">Boas práticas aplicadas: prática de recuperação (responder antes de ver a solução), feedback imediato com explicação, repetição espaçada, input oral e escrito, foco na forma dentro de frases com sentido, e valorização das línguas de origem (glossário e falsos amigos).</p>
  <h2>Voz</h2><p>A pronúncia usa a voz do próprio dispositivo. Para ouvir português europeu, instale a voz «Português (Portugal)» nas definições do sistema (Windows, macOS, iPadOS, Android, ChromeOS).</p>
