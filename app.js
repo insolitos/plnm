@@ -4,8 +4,21 @@ const $=s=>document.querySelector(s), app=$('#app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const KEY='paf.v1';
-let S={lvl:'A1',done:{},box:{},streak:{last:'',n:0},dict:{}};
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){}
+const freshState=()=>({lvl:'A1',done:{},box:{},streak:{last:'',n:0},dict:{}});
+function cleanState(o){
+ const base=freshState();if(!o||typeof o!=='object'||Array.isArray(o))return base;
+ const lvl=LV.some(x=>x.id===o.lvl)?o.lvl:'A1';
+ const rawDone=o.done&&typeof o.done==='object'&&!Array.isArray(o.done)?o.done:{};
+ const done={};for(const [k,v] of Object.entries(rawDone)){const n=Number(v);if(Number.isFinite(n))done[k]=Math.max(0,Math.min(100,Math.round(n)))}
+ const box=o.box&&typeof o.box==='object'&&!Array.isArray(o.box)?o.box:{};
+ const cleanBox={};for(const [k,v] of Object.entries(box)){const n=Number(v);if(Number.isFinite(n))cleanBox[k]=Math.max(0,Math.min(5,Math.round(n)))}
+ const st=o.streak&&typeof o.streak==='object'?o.streak:{};
+ const streak={last:/^\\d{4}-\\d{2}-\\d{2}$/.test(st.last||'')?st.last:'',n:Number.isFinite(+st.n)?Math.max(0,Math.floor(+st.n)):0};
+ const dict=o.dict&&typeof o.dict==='object'&&!Array.isArray(o.dict)?o.dict:{};
+ return {lvl,done,box:cleanBox,streak,dict};
+}
+let S=freshState();
+try{S=cleanState(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 function tick(){const t=today();if(S.streak.last===t)return;const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');S.streak.n=S.streak.last===ys?S.streak.n+1:1;S.streak.last=t;save()}
 
@@ -103,7 +116,7 @@ function vVerbos(){
  <p class="small muted">A forma «vós» é hoje pouco usada no português europeu corrente; aparece para referência. Em compostos usa-se o particípio: <i>tenho ${esc(c.part)}, tinha ${esc(c.part)}</i>.</p>`
  :`<p class="warn">Este verbo ainda não está incluído. Escolhe um da lista.</p>`}`;
 }
-const DT=[0,1,2,3,4,5,6,7];
+const DT=[0,1,2,3,4,5,6,7,8];
 function newDrill(){const v=C.LIST[Math.floor(Math.random()*C.LIST.length)],c=C.conj(v),ti=DT[Math.floor(Math.random()*DT.length)],pi=[0,1,2,3,5][Math.floor(Math.random()*5)];DR={v,t:c.T[ti][0],p:C.P[pi],a:c.T[ti][1][pi],n:(DR?DR.n:0),ok:(DR?DR.ok:0)};drawDrill()}
 function drawDrill(){const b=$('#drillbox');if(!b||!DR)return;b.innerHTML=`<div class="q"><p class="small muted">Treino · ${DR.ok}/${DR.n} certas</p><p><b>${esc(DR.v)}</b> — ${esc(DR.t)} — <b>${esc(DR.p)}</b></p>${keysHTML()}<form class="row" id="df"><input class="t" id="din" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Forma verbal"><button class="btn">Verificar</button><button class="btn g" type="button" id="dnext">Outro</button></form><div class="fb" id="dfb"></div></div>`;$('#din').focus()}
 
@@ -143,7 +156,7 @@ function diffWords(a,b){
  let i=0,j=0,out=[],hit=0;
  while(i<m&&j<n){if(k(A[i])===k(B[j])){out.push(`<span>${esc(A[i])}</span>`);hit++;i++;j++}else if(T[i+1][j]>=T[i][j+1]){out.push(`<span class="r" title="em falta">${esc(A[i])}</span>`);i++}else{out.push(`<span class="w" title="a mais ou diferente"><s>${esc(B[j])}</s></span>`);j++}}
  while(i<m)out.push(`<span class="r">${esc(A[i++])}</span>`);while(j<n)out.push(`<span class="w"><s>${esc(B[j++])}</s></span>`);
- return {h:out.join(' '),pct:Math.round(hit/m*100)};
+ return {h:out.join(' '),pct:Math.round(hit/Math.max(m,n,1)*100)};
 }
 
 /* leitura */
@@ -229,7 +242,7 @@ app.addEventListener('click',e=>{
  if(t.id==='pstart'||t.id==='pagain'){PT={i:0,a:[]};render();return}
  if(d.pt!==undefined){PT.a.push(+d.pt);PT.i++;render();return}
  if(t.id==='pcopy'){const v=$('#pcode').value;navigator.clipboard?.writeText(v).then(()=>$('#pmsg').textContent='Copiado.',()=>{$('#pcode').select();$('#pmsg').textContent='Seleciona e copia manualmente.'});return}
- if(t.id==='pload'){try{const o=JSON.parse(decodeURIComponent(escape(atob($('#pcode').value.trim()))));if(!o||typeof o!=='object'||!o.done)throw 0;S=Object.assign({lvl:'A1',done:{},box:{},streak:{last:'',n:0},dict:{}},o);save();$('#pmsg').textContent='Progresso carregado.'}catch(err){$('#pmsg').textContent='Código inválido.'}return}
+ if(t.id==='pload'){try{const o=JSON.parse(decodeURIComponent(escape(atob($('#pcode').value.trim()))));if(!o||typeof o!=='object'||Array.isArray(o)||!o.done||typeof o.done!=='object'||Array.isArray(o.done))throw 0;S=cleanState(o);save();$('#pmsg').textContent='Progresso carregado.';render()}catch(err){$('#pmsg').textContent='Código inválido.'}return}
  if(t.id==='preset'){if(t.dataset.c){S={lvl:'A1',done:{},box:{},streak:{last:'',n:0},dict:{}};save();render()}else{t.dataset.c=1;t.textContent='Confirmar: apagar tudo'}return}
 });
 app.addEventListener('submit',e=>{
