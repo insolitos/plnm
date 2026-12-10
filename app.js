@@ -148,7 +148,7 @@ function vDeck(){
  <div class="row"><button class="chip" data-dir="pt" aria-pressed="${DIR==='pt'}">Português → inglês</button><button class="chip" data-dir="en" aria-pressed="${DIR==='en'}">Inglês → português</button></div>
  <div class="flash"><b>${esc(front)}</b>${SHOW?`<span style="font-size:22px">${esc(back)}</span>`:'<span class="small" style="opacity:.8">Pensa na resposta e vira o cartão.</span>'}</div>
  <div class="row">${SHOW?`<button class="btn g" data-know="0">Ainda não sei</button><button class="btn" data-know="1">Sabia!</button>`:`<button class="btn" id="flip">Virar cartão</button>`}<button class="btn g" id="hear">Ouvir em português</button></div>
- <p class="small muted" style="margin-top:16px">Caixas de repetição (0 = nova, 5 = dominada)</p><div class="boxes">${cnt.map(c=>`<div><i style="height:${Math.round(c/d.w.length*100)}%"></i></div>`).join('')}</div><div class="row small muted" style="justify-content:space-between">${cnt.map((c,i)=>`<span>${i}: ${c}</span>`).join('')}</div>
+ <p class="small muted" style="margin-top:16px">Caixas de repetição (0 = nova; 4–5 = dominada)</p><div class="boxes">${cnt.map(c=>`<div><i style="height:${Math.round(c/d.w.length*100)}%"></i></div>`).join('')}</div><div class="row small muted" style="justify-content:space-between">${cnt.map((c,i)=>`<span>${i}: ${c}</span>`).join('')}</div>
  <p class="small muted">As traduções em inglês são indicativas; o sentido completo depende do contexto.</p>`;
 }
 
@@ -190,8 +190,16 @@ function vTeste(){
 /* professores */
 function vProf(){
  const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+ const completed=L.filter(l=>(S.done[l.id]||0)>=70).length;
+ const mastered=V.flatMap(d=>d.w).filter(w=>(S.box[w[0]]||0)>=4).length;
+ const report=L.map(l=>{const score=S.done[l.id]||0;return `<tr><td>${esc(levelText(l.lv))}</td><td>${esc(l.t)}</td><td>${score?`${score}%`:'—'}</td><td>${score>=70?'Concluída':score?'Em curso':'Por iniciar'}</td></tr>`}).join('');
  return `<div class="lesson"><h1>Para professores e famílias</h1>
  <p><b>Português a Fundo</b> é uma aplicação gratuita de estudo autónomo de Português Língua Não Materna (PLNM), pensada para alunos do ensino básico e secundário em Portugal. Segue a <b>norma europeia</b> do português e o <b>Acordo Ortográfico de 1990</b>.</p>
+ <h2>Progresso neste dispositivo</h2>
+ <p class="small muted">Este resumo refere-se apenas ao progresso guardado neste navegador. Não envia dados para nenhum servidor.</p>
+ <div class="stats"><div class="stat"><b>${completed}/${L.length}</b><span class="small">lições concluídas</span></div><div class="stat"><b>${mastered}</b><span class="small">palavras nas caixas 4–5</span></div><div class="stat"><b>${S.streak.n||0}</b><span class="small">dias seguidos</span></div></div>
+ <div class="row"><button class="btn g" id="pexport">Descarregar relatório CSV</button></div>
+ <details style="margin:14px 0"><summary>Ver resultados por lição</summary><div class="scroll"><table class="ctab"><thead><tr><th>Nível</th><th>Lição</th><th>Melhor resultado</th><th>Estado</th></tr></thead><tbody>${report}</tbody></table></div></details>
  <h2>Organização por níveis</h2>
  <p>Os conteúdos seguem os níveis de proficiência do Quadro Europeu Comum de Referência para as Línguas, tal como estão organizados no PLNM: <b>Nível Zero</b> e <b>Iniciação (A1, A2)</b>, <b>Intermédio (B1, B2)</b> e <b>Avançado (C1)</b>. Para A1, A2 e B1, os temas acompanham as Aprendizagens Essenciais de PLNM; B2 e C1 aprofundam estruturas que os alunos encontram no currículo de Português.</p>
  <h2>O que a app faz</h2><ul>
@@ -253,6 +261,15 @@ app.addEventListener('click',e=>{
  if(d.read){speak(R.find(r=>r.id===d.read).x,.95);return}
  if(t.id==='pstart'||t.id==='pagain'){PT={i:0,a:[]};render();return}
  if(d.pt!==undefined){PT.a.push(+d.pt);PT.i++;render();return}
+ if(t.id==='pexport'){
+  const quote=v=>'"'+String(v??'').replaceAll('"','""')+'"';
+  const rows=[['Tipo','Nível','Elemento','Melhor resultado (%)','Estado']];
+  for(const l of L){const score=S.done[l.id]||0;rows.push(['Lição',levelText(l.lv),l.t,score,score>=70?'Concluída':score?'Em curso':'Por iniciar'])}
+  for(const d of V)for(const w of d.w){const box=S.box[w[0]]||0;rows.push(['Vocabulário',levelText(d.lv),w[0],box+'/5',box>=4?'Dominada':'Em revisão'])}
+  const csv=String.fromCharCode(65279)+rows.map(row=>row.map(quote).join(';')).join(String.fromCharCode(13,10));
+  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
+  a.href=url;a.download='progresso_portugues_a_fundo_'+today()+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);return
+ }
  if(t.id==='pcopy'){const v=$('#pcode').value;navigator.clipboard?.writeText(v).then(()=>$('#pmsg').textContent='Copiado.',()=>{$('#pcode').select();$('#pmsg').textContent='Seleciona e copia manualmente.'});return}
  if(t.id==='pload'){try{const o=JSON.parse(decodeURIComponent(escape(atob($('#pcode').value.trim()))));if(!o||typeof o!=='object'||Array.isArray(o)||!o.done||typeof o.done!=='object'||Array.isArray(o.done))throw 0;S=cleanState(o);save();$('#pmsg').textContent='Progresso carregado.';render()}catch(err){$('#pmsg').textContent='Código inválido.'}return}
  if(t.id==='preset'){if(t.dataset.c){S={lvl:'A1',done:{},box:{},streak:{last:'',n:0},dict:{}};save();render()}else{t.dataset.c=1;t.textContent='Confirmar: apagar tudo'}return}
