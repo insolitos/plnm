@@ -13,7 +13,7 @@ const LV = [
 const L = [
 /* ===================== NÍVEL ZERO ===================== */
 {id:'n0-primeiras-palavras',lv:'N0',t:'Primeiras palavras',tag:'Comunicação',
-b:`<p>Começa por reconhecer e usar palavras e expressões muito frequentes. Toca nas expressões sublinhadas para as ouvir. Podes responder apontando, dizendo ou escrevendo.</p>
+b:`<p>Começa por reconhecer e usar palavras e expressões muito frequentes. Toca nas expressões sublinhadas para as ouvir. Escolhe uma resposta ou escreve a palavra em falta.</p>
 <table><thead><tr><th>Português</th><th>Significado</th></tr></thead><tbody>
 <tr><td class="say">Olá!</td><td>Hello!</td></tr><tr><td class="say">Bom dia!</td><td>Good morning!</td></tr>
 <tr><td class="say">Por favor.</td><td>Please.</td></tr><tr><td class="say">Sim. / Não.</td><td>Yes. / No.</td></tr>

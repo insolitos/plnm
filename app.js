@@ -13,7 +13,7 @@ function cleanState(o){
  const box=o.box&&typeof o.box==='object'&&!Array.isArray(o.box)?o.box:{};
  const cleanBox={};for(const [k,v] of Object.entries(box)){const n=Number(v);if(Number.isFinite(n))cleanBox[k]=Math.max(0,Math.min(5,Math.round(n)))}
  const st=o.streak&&typeof o.streak==='object'?o.streak:{};
- const streak={last:/^\\d{4}-\\d{2}-\\d{2}$/.test(st.last||'')?st.last:'',n:Number.isFinite(+st.n)?Math.max(0,Math.floor(+st.n)):0};
+ const streak={last:/^\d{4}-\d{2}-\d{2}$/.test(st.last||'')?st.last:'',n:Number.isFinite(+st.n)?Math.max(0,Math.floor(+st.n)):0};
  const dict=o.dict&&typeof o.dict==='object'&&!Array.isArray(o.dict)?o.dict:{};
  return {lvl,done,box:cleanBox,streak,dict};
 }
@@ -59,7 +59,7 @@ document.addEventListener('mousedown',e=>{if(e.target.matches('[data-k]'))e.prev
 document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||!lastInput)return;const i=lastInput,s=i.selectionStart??i.value.length,en=i.selectionEnd??s;i.value=i.value.slice(0,s)+b.dataset.k+i.value.slice(en);i.focus();i.setSelectionRange(s+1,s+1)});
 
 /* ---------- vistas ---------- */
-const lvlChips=(cur,attr)=>`<div class="lvls" role="group" aria-label="Nível">${LV.map(l=>`<button class="chip" ${attr}="${l.id}" aria-pressed="${l.id===cur}">${l.id}</button>`).join('')}</div>`;
+const lvlChips=(cur,attr)=>`<div class="lvls" role="group" aria-label="Nível">${LV.map(l=>`<button class="chip" ${attr}="${l.id}" aria-pressed="${l.id===cur}">${esc(l.label||l.id)}</button>`).join('')}</div>`;
 const lessonsOf=lv=>L.filter(l=>l.lv===lv);
 const levelText=id=>LV.find(l=>l.id===id)?.label||id;
 
@@ -162,7 +162,7 @@ function diffWords(a,b){
 
 /* leitura */
 function vLer(id){
- if(id){const r=R.find(x=>x.id===id);return `<div class="lesson"><button class="back" data-go="ler">← Todas as leituras</button><p class="small muted">${r.lv}</p><h1>${esc(r.t)}</h1>${voiceNote()}<div class="row"><button class="btn g" data-read="${r.id}">Ouvir o texto</button></div><p style="font-size:19px;line-height:1.7">${esc(r.x)}</p><h2>Compreensão</h2><div id="exs">${r.q.map((x,i)=>exHTML({k:'mc',q:x.q,o:x.o},i)).join('')}</div></div>`}
+ if(id){const r=R.find(x=>x.id===id);return `<div class="lesson"><button class="back" data-go="ler">← Todas as leituras</button><p class="small muted">${esc(levelText(r.lv))}</p><h1>${esc(r.t)}</h1>${voiceNote()}<div class="row"><button class="btn g" data-read="${r.id}">Ouvir o texto</button></div><p style="font-size:19px;line-height:1.7">${esc(r.x)}</p><h2>Compreensão</h2><div id="exs">${r.q.map((x,i)=>exHTML({k:'mc',q:x.q,o:x.o},i)).join('')}</div></div>`}
  return `<h1>Leitura</h1><p class="muted">Textos originais, um por nível, com perguntas de compreensão.</p><div class="grid">${R.map(r=>`<button class="card" data-rd="${r.id}"><span class="tag">${esc(levelText(r.lv))}</span><b>${esc(r.t)}</b><span class="small muted">${r.q.length} perguntas</span></button>`).join('')}</div>`;
 }
 
