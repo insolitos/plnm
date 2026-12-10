@@ -4,7 +4,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const KEY='paf.v1';
-const freshState=()=>({lvl:'A1',done:{},box:{},streak:{last:'',n:0},dict:{},missions:{},errors:[]});
+const freshState=()=>({lvl:'A1',done:{},box:{},streak:{last:'',n:0},dict:{},missions:{},errors:[],portfolio:{}});
 function cleanState(o){
  const base=freshState();if(!o||typeof o!=='object'||Array.isArray(o))return base;
  const lvl=LV.some(x=>x.id===o.lvl)?o.lvl:'A1';
@@ -18,7 +18,9 @@ function cleanState(o){
  const rawMissions=o.missions&&typeof o.missions==='object'&&!Array.isArray(o.missions)?o.missions:{};
  const missions={};for(const [k,v] of Object.entries(rawMissions))if(v===true)missions[k]=true;
  const errors=Array.isArray(o.errors)?o.errors.filter(e=>e&&typeof e==='object'&&typeof e.question==='string'&&typeof e.answer==='string').slice(-80).map(e=>({key:String(e.key||''),kind:String(e.kind||''),item:String(e.item||''),question:e.question.slice(0,500),answer:e.answer.slice(0,500),count:Number.isFinite(+e.count)?Math.max(1,Math.floor(+e.count)):1,last:String(e.last||''),done:e.done===true})):[];
- return {lvl,done,box:cleanBox,streak,dict,missions,errors};
+ const rawPortfolio=o.portfolio&&typeof o.portfolio==='object'&&!Array.isArray(o.portfolio)?o.portfolio:{};
+ const portfolio={};for(const [k,v] of Object.entries(rawPortfolio))if(v===true)portfolio[k]=true;
+ return {lvl,done,box:cleanBox,streak,dict,missions,errors,portfolio};
 }
 let S=freshState();
 try{S=cleanState(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){}
@@ -90,6 +92,26 @@ const MISSIONS=[
 ];
 let MRESULT=null;
 
+
+const CAN_DO={
+ N0:['Reconheço saudações simples quando são ditas com clareza.','Consigo dizer o meu nome com palavras ou uma frase curta.','Reconheço algumas palavras familiares da sala de aula.','Consigo pedir ajuda ou pedir que repitam, usando palavras, gestos ou imagens.'],
+ A1:['Consigo apresentar-me e dar informações pessoais simples.','Compreendo instruções curtas e familiares, sobretudo com apoio visual ou repetição.','Consigo fazer pedidos e perguntas simples em situações do dia a dia.','Consigo compreender um texto curto sobre um tema familiar.'],
+ A2:['Consigo descrever a minha rotina e falar de acontecimentos passados.','Consigo pedir e compreender informações simples sobre lugares e transportes.','Compreendo mensagens curtas sobre temas do quotidiano.','Consigo escrever uma mensagem ou um texto breve sobre um assunto familiar.'],
+ B1:['Consigo contar experiências e explicar brevemente as minhas opiniões.','Compreendo as ideias principais de textos claros sobre temas familiares.','Consigo participar numa conversa sobre assuntos do dia a dia.','Consigo escrever um texto ligado e organizado sobre um tema conhecido.'],
+ B2:['Consigo defender uma opinião com razões e exemplos.','Compreendo as ideias principais de textos mais complexos sobre temas concretos ou abstratos.','Consigo interagir com espontaneidade em muitas situações.','Consigo escrever textos claros e pormenorizados, organizando argumentos.'],
+ C1:['Consigo compreender textos longos e reconhecer sentidos implícitos.','Consigo adaptar o registo ao contexto e ao interlocutor.','Consigo resumir e relacionar informação de fontes diferentes.','Consigo expor ideias complexas com organização e precisão.']
+};
+function portfolioDone(lv){return CAN_DO[lv].filter((_,i)=>S.portfolio[lv+'-'+i]).length}
+function vPortfolio(){
+ const lv=S.lvl,items=CAN_DO[lv],done=portfolioDone(lv);
+ return `<div class="lesson"><h1>Já consigo…</h1><p class="muted">Uma autoavaliação para reconhecer o que já és capaz de fazer. Marca cada frase quando te parecer verdadeira. Não é uma nota e podes voltar a alterá-la.</p>
+ <p><b>Nível atual: ${esc(levelText(lv))}</b></p>
+ <div class="stats"><div class="stat"><b id="port-count">${done}/${items.length}</b><span class="small">objetivos assinalados</span></div></div>
+ <div class="bar" aria-hidden="true"><i id="port-bar" style="width:${Math.round(done/items.length*100)}%"></i></div>
+ ${items.map((text,i)=>{const key=lv+'-'+i;return `<label class="q" style="display:flex;align-items:flex-start;gap:12px;cursor:pointer"><input type="checkbox" data-portfolio="${key}" ${S.portfolio[key]?'checked':''} style="width:22px;height:22px;flex:none;margin-top:3px"><span>${esc(text)}</span></label>`}).join('')}
+ <p class="note small">O progresso fica guardado neste dispositivo. Esta lista ajuda-te a refletir sobre a aprendizagem; não substitui o diagnóstico nem a avaliação da escola.</p>
+ <div class="row"><a class="btn g" href="#missoes" style="display:inline-flex;align-items:center;text-decoration:none">Praticar nas missões</a></div></div>`;
+}
 function vRever(){
  const pending=S.errors.map((e,i)=>({e,i})).filter(x=>!x.e.done);
  if(!pending.length)return `<h1>Rever os meus erros</h1><p class="note">Não há itens pendentes. Continua a praticar; se errares uma resposta, ela aparecerá aqui para reveres.</p><p><a class="btn g" href="#missoes">Voltar às missões</a></p>`;
@@ -128,7 +150,7 @@ function vInicio(){
  <p><b>O meu nível:</b></p>${lvlChips(S.lvl,'data-lv')}
  <p class="small muted">${esc(lv.n)} — ${esc(lv.d)} Não sabes o teu nível? <a href="#teste">Faz o teste de nível.</a></p>
  <div class="stats"><div class="stat"><b>${done}/${ls.length}</b><span class="small">lições ${esc(levelText(S.lvl))} concluídas</span></div><div class="stat"><b>${mastered}</b><span class="small">palavras dominadas</span></div><div class="stat"><b>${S.streak.n||0}</b><span class="small">dias seguidos</span></div></div>
- <div class="row"><button class="btn" data-open="${next.id}">Continuar: ${esc(next.t)}</button><a class="btn g" href="#verbos" style="display:inline-flex;align-items:center;text-decoration:none">Treinar verbos</a>${S.errors.filter(x=>!x.done).length?`<a class="btn g" href="#rever" style="display:inline-flex;align-items:center;text-decoration:none">Rever ${S.errors.filter(x=>!x.done).length} itens</a>`:''}</div>
+ <div class="row"><button class="btn" data-open="${next.id}">Continuar: ${esc(next.t)}</button><a class="btn g" href="#verbos" style="display:inline-flex;align-items:center;text-decoration:none">Treinar verbos</a><a class="btn g" href="#portfolio" style="display:inline-flex;align-items:center;text-decoration:none">Já consigo…</a>${S.errors.filter(x=>!x.done).length?`<a class="btn g" href="#rever" style="display:inline-flex;align-items:center;text-decoration:none">Rever ${S.errors.filter(x=>!x.done).length} itens</a>`:''}</div>
  </div>
  <div class="tilebox">${tileSVG()}<div class="cap"><span class="small muted">Frase do dia — toca para ouvir</span><b class="say" role="button" tabindex="0">${esc(dayPhrase())}</b><span class="small muted">${total} lições concluídas em todos os níveis</span></div></div>
  </section>
@@ -305,10 +327,10 @@ function render(){
  ANS={};
  const h=(location.hash||'#inicio').slice(1);
  const m=h.match(/^(licao|leitura|missao)-(.+)$/);
- if(m){VIEW=m[1];ARG=m[2]}else{VIEW=['inicio','licoes','missoes','rever','verbos','palavras','ouvir','ler','teste','professor'].includes(h)?h:'inicio';ARG=null}
+ if(m){VIEW=m[1];ARG=m[2]}else{VIEW=['inicio','licoes','missoes','rever','portfolio','verbos','palavras','ouvir','ler','teste','professor'].includes(h)?h:'inicio';ARG=null}
  const nav=VIEW==='licao'?'licoes':VIEW==='leitura'?'ler':VIEW==='missao'?'missoes':VIEW;
  document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+nav));
- app.innerHTML=({inicio:vInicio,licoes:vLicoes,missoes:vMissoes,rever:vRever,missao:()=>vMissao(ARG),licao:()=>vLesson(ARG),verbos:vVerbos,palavras:vPalavras,ouvir:vOuvir,ler:()=>vLer(),leitura:()=>vLer(ARG),teste:vTeste,professor:vProf})[VIEW]();
+ app.innerHTML=({inicio:vInicio,licoes:vLicoes,missoes:vMissoes,rever:vRever,portfolio:vPortfolio,missao:()=>vMissao(ARG),licao:()=>vLesson(ARG),verbos:vVerbos,palavras:vPalavras,ouvir:vOuvir,ler:()=>vLer(),leitura:()=>vLer(ARG),teste:vTeste,professor:vProf})[VIEW]();
  wireSpeakableElements();
  if(VIEW==='verbos'&&DR)drawDrill();
 }
@@ -363,6 +385,13 @@ app.addEventListener('click',e=>{
  if(t.id==='pcopy'){const v=$('#pcode').value;navigator.clipboard?.writeText(v).then(()=>$('#pmsg').textContent='Copiado.',()=>{$('#pcode').select();$('#pmsg').textContent='Seleciona e copia manualmente.'});return}
  if(t.id==='pload'){try{const o=JSON.parse(decodeURIComponent(escape(atob($('#pcode').value.trim()))));if(!o||typeof o!=='object'||Array.isArray(o)||!o.done||typeof o.done!=='object'||Array.isArray(o.done))throw 0;S=cleanState(o);save();$('#pmsg').textContent='Progresso carregado.';render()}catch(err){$('#pmsg').textContent='Código inválido.'}return}
  if(t.id==='preset'){if(t.dataset.c){S=freshState();save();render()}else{t.dataset.c=1;t.textContent='Confirmar: apagar tudo'}return}
+});
+app.addEventListener('change',e=>{
+ const input=e.target.closest('input[data-portfolio]');if(!input)return;
+ S.portfolio[input.dataset.portfolio]=input.checked;save();
+ const items=CAN_DO[S.lvl],done=portfolioDone(S.lvl),count=$('#port-count'),bar=$('#port-bar');
+ if(count)count.textContent=done+'/'+items.length;
+ if(bar)bar.style.width=Math.round(done/items.length*100)+'%';
 });
 app.addEventListener('submit',e=>{
  e.preventDefault();const f=e.target;
