@@ -23,12 +23,14 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 function tick(){const t=today();if(S.streak.last===t)return;const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');S.streak.n=S.streak.last===ys?S.streak.n+1:1;S.streak.last=t;save()}
 
 /* ---------- voz (síntese de fala) ---------- */
-let VOICE=null, VNOTE='';
+let VOICE=null, VNOTE='', RENDER_READY=false;
 function pickVoice(){
- if(!('speechSynthesis' in window)){VNOTE='Este navegador não tem síntese de voz.';return}
+ const previous=VNOTE;
+ if(!('speechSynthesis' in window)){VNOTE='Este navegador não tem síntese de voz. Podes continuar a ler as frases no ecrã.';if(RENDER_READY)render();return}
  const vs=speechSynthesis.getVoices();
  VOICE=vs.find(v=>/pt[-_]PT/i.test(v.lang))||null;
- if(!VOICE){const any=vs.find(v=>/^pt/i.test(v.lang));VOICE=any||null;VNOTE=any?'Não foi encontrada uma voz de português europeu neste dispositivo; está a ser usada a voz «'+any.name+'», que pode ter pronúncia do Brasil. Podes instalar a voz «Português (Portugal)» nas definições do sistema.':(vs.length?'Não há voz portuguesa instalada neste dispositivo. Instala «Português (Portugal)» nas definições de voz do sistema.':'')}else VNOTE='';
+ if(!VOICE){const any=vs.find(v=>/^pt/i.test(v.lang));VOICE=any||null;VNOTE=any?'Não foi encontrada uma voz de português europeu neste dispositivo; está a ser usada a voz «'+any.name+'», que pode ter outra pronúncia. Podes instalar a voz «Português (Portugal)» nas definições do sistema.':'Não foi encontrada uma voz portuguesa. Podes continuar a ler as frases no ecrã ou instalar uma voz nas definições do dispositivo.'}else VNOTE='';
+ if(previous!==VNOTE&&RENDER_READY)render();
 }
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 let RATE=1;
@@ -36,9 +38,23 @@ function speak(t,rate){
  if(!('speechSynthesis' in window))return;
  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-PT';if(VOICE)u.voice=VOICE;u.rate=rate||RATE;speechSynthesis.speak(u)}catch(e){}
 }
+const SPEAKABLE='.say li, td.say, span.say, p.say, i.say, b.say';
+function wireSpeakableElements(){
+ app.querySelectorAll(SPEAKABLE).forEach(el=>{
+  if(el.closest('button,a'))return;
+  el.setAttribute('tabindex','0');el.setAttribute('role','button');
+  el.setAttribute('aria-label','Ouvir: '+el.textContent.trim());
+ });
+}
 document.addEventListener('click',e=>{
- const el=e.target.closest('.say li, td.say, span.say, p.say, i.say, b.say');
+ const el=e.target.closest(SPEAKABLE);
  if(el&&!e.target.closest('button,a'))speak(el.textContent);
+});
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Enter'&&e.key!==' ')return;
+ const el=e.target.closest(SPEAKABLE);
+ if(!el||e.target.closest('button,a'))return;
+ e.preventDefault();speak(el.textContent);
 });
 const voiceNote=()=>VNOTE?`<p class="warn small">${esc(VNOTE)}</p>`:'';
 
@@ -232,6 +248,7 @@ function render(){
  const nav=VIEW==='licao'?'licoes':VIEW==='leitura'?'ler':VIEW;
  document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+nav));
  app.innerHTML=({inicio:vInicio,licoes:vLicoes,licao:()=>vLesson(ARG),verbos:vVerbos,palavras:vPalavras,ouvir:vOuvir,ler:()=>vLer(),leitura:()=>vLer(ARG),teste:vTeste,professor:vProf})[VIEW]();
+ wireSpeakableElements();
  if(VIEW==='verbos'&&DR)drawDrill();
 }
 const go=h=>{if(location.hash==='#'+h)render();else location.hash=h};
@@ -286,6 +303,6 @@ app.addEventListener('submit',e=>{
  if(f.id==='df'){const v=$('#din').value,r=check(v,[DR.a]),fb=$('#dfb');if(r.r==='empty')return;DR.n++;if(r.r==='ok'){DR.ok++;fb.className='fb ok';fb.textContent='Certo: '+DR.a}else{fb.className='fb no';fb.textContent=(r.r==='accent'?'Quase — atenção ao acento: ':'Forma correta: ')+DR.a}tick();const p=fb.parentNode.querySelector('.small');p.textContent=`Treino · ${DR.ok}/${DR.n} certas`;speak(DR.a);return}
  if(f.id==='ditf'){const s=D[DS.lv][DS.i%D[DS.lv].length],r=diffWords(s,$('#dit').value);$('#dres').innerHTML=`<p class="diff">${r.h}</p><p>${r.pct}% das palavras certas. Original: <b>${esc(s)}</b></p><p class="small muted">Verde: palavra em falta. Riscado: palavra a mais ou diferente. Revê também maiúsculas e pontuação.</p>`;tick();return}
 });
-render();
+render();RENDER_READY=true;
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 }
