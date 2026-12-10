@@ -61,6 +61,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b
 /* ---------- vistas ---------- */
 const lvlChips=(cur,attr)=>`<div class="lvls" role="group" aria-label="Nível">${LV.map(l=>`<button class="chip" ${attr}="${l.id}" aria-pressed="${l.id===cur}">${l.id}</button>`).join('')}</div>`;
 const lessonsOf=lv=>L.filter(l=>l.lv===lv);
+const levelText=id=>LV.find(l=>l.id===id)?.label||id;
 
 function vInicio(){
  const lv=LV.find(l=>l.id===S.lvl), ls=lessonsOf(S.lvl), done=ls.filter(l=>S.done[l.id]>=70).length;
@@ -72,26 +73,26 @@ function vInicio(){
  <p class="muted">Gramática explicada com exemplos que podes ouvir, exercícios com correção imediata, verbos, vocabulário, ditados e leituras — da Iniciação ao nível Avançado, segundo a norma europeia.</p>
  <p><b>O meu nível:</b></p>${lvlChips(S.lvl,'data-lv')}
  <p class="small muted">${esc(lv.n)} — ${esc(lv.d)} Não sabes o teu nível? <a href="#teste">Faz o teste de nível.</a></p>
- <div class="stats"><div class="stat"><b>${done}/${ls.length}</b><span class="small">lições ${esc(S.lvl)} concluídas</span></div><div class="stat"><b>${mastered}</b><span class="small">palavras dominadas</span></div><div class="stat"><b>${S.streak.n||0}</b><span class="small">dias seguidos</span></div></div>
+ <div class="stats"><div class="stat"><b>${done}/${ls.length}</b><span class="small">lições ${esc(levelText(S.lvl))} concluídas</span></div><div class="stat"><b>${mastered}</b><span class="small">palavras dominadas</span></div><div class="stat"><b>${S.streak.n||0}</b><span class="small">dias seguidos</span></div></div>
  <div class="row"><button class="btn" data-open="${next.id}">Continuar: ${esc(next.t)}</button><a class="btn g" href="#verbos" style="display:inline-flex;align-items:center;text-decoration:none">Treinar verbos</a></div>
  </div>
  <div class="tilebox">${tileSVG()}<div class="cap"><span class="small muted">Frase do dia — toca para ouvir</span><b class="say" role="button" tabindex="0">${esc(dayPhrase())}</b><span class="small muted">${total} lições concluídas em todos os níveis</span></div></div>
  </section>
- <h2 style="margin-top:36px">Lições de ${esc(S.lvl)}</h2>${lessonCards(ls)}`;
+ <h2 style="margin-top:36px">Lições de ${esc(levelText(S.lvl))}</h2>${lessonCards(ls)}`;
 }
 function dayPhrase(){const all=Object.values(D).flat();const d=new Date();const i=(d.getFullYear()*372+d.getMonth()*31+d.getDate())%all.length;return all[i]}
 function tileSVG(){
  const t=`<g><rect width="100" height="100" fill="none" stroke="#fff" stroke-opacity=".35"/><path d="M0 0Q50 25 100 0M0 100Q50 75 100 100M0 0Q25 50 0 100M100 0Q75 50 100 100" fill="none" stroke="#fff" stroke-width="3" stroke-opacity=".85"/><circle cx="50" cy="50" r="17" fill="none" stroke="#fff" stroke-width="3"/><path d="M50 33L55 45 67 50 55 55 50 67 45 55 33 50 45 45Z" fill="#fff" fill-opacity=".9"/><circle cx="0" cy="0" r="9" fill="#fff" fill-opacity=".9"/><circle cx="100" cy="0" r="9" fill="#fff" fill-opacity=".9"/><circle cx="0" cy="100" r="9" fill="#fff" fill-opacity=".9"/><circle cx="100" cy="100" r="9" fill="#fff" fill-opacity=".9"/></g>`;
  return `<svg aria-hidden="true" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice"><defs><pattern id="az" width="100" height="100" patternUnits="userSpaceOnUse">${t}</pattern><linearGradient id="sh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs><rect width="400" height="400" fill="#1d3fa0"/><rect width="400" height="400" fill="url(#az)"/><rect width="400" height="400" fill="url(#sh)"/></svg>`;
 }
-function lessonCards(ls){return `<div class="grid">${ls.map(l=>{const s=S.done[l.id]||0;return `<button class="card" data-open="${l.id}"><span class="tag">${esc(l.lv)} · ${esc(l.tag)}</span><b>${esc(l.t)}</b><span class="small muted">${l.ex.length} exercícios${s?` · melhor resultado ${s}%`:''}</span><span class="bar"><i style="width:${s}%"></i></span></button>`}).join('')}</div>`}
+function lessonCards(ls){return `<div class="grid">${ls.map(l=>{const s=S.done[l.id]||0;return `<button class="card" data-open="${l.id}"><span class="tag">${esc(levelText(l.lv))} · ${esc(l.tag)}</span><b>${esc(l.t)}</b><span class="small muted">${l.ex.length} exercícios${s?` · melhor resultado ${s}%`:''}</span><span class="bar"><i style="width:${s}%"></i></span></button>`}).join('')}</div>`}
 
 let LF=null;
 function vLicoes(){const lv=LF||S.lvl;return `<h1>Lições</h1><p class="muted">Escolhe o nível. Toca nas frases sublinhadas para as ouvires.</p>${lvlChips(lv,'data-lf')}<p class="small muted">${esc(LV.find(l=>l.id===lv).d)}</p>${lessonCards(lessonsOf(lv))}`}
 
 function vLesson(id){
  const l=L.find(x=>x.id===id);if(!l)return vLicoes();
- return `<div class="lesson"><button class="back" data-go="licoes">← Todas as lições</button><p class="small muted">${esc(l.lv)} · ${esc(l.tag)}</p><h1>${esc(l.t)}</h1>${voiceNote()}${l.b}
+ return `<div class="lesson"><button class="back" data-go="licoes">← Todas as lições</button><p class="small muted">${esc(levelText(l.lv))} · ${esc(l.tag)}</p><h1>${esc(l.t)}</h1>${voiceNote()}${l.b}
  <h2 style="margin-top:28px">Pratica</h2>${keysHTML()}<div id="exs">${l.ex.map((x,i)=>exHTML(x,i)).join('')}</div>
  <div class="row"><button class="btn" id="fin" data-id="${l.id}">Ver resultado</button><span id="res" class="muted"></span></div></div>`;
 }
@@ -125,7 +126,7 @@ let DK=null, CARD=null, SHOW=false, DIR='pt';
 function vPalavras(){
  if(DK)return vDeck();
  return `<h1>Vocabulário</h1><p class="muted">Cartões com repetição espaçada: as palavras que sabes aparecem menos vezes; as que falhas voltam mais cedo.</p>
- <div class="grid">${V.map(d=>{const m=d.w.filter(w=>(S.box[w[0]]||0)>=4).length;return `<button class="card" data-deck="${d.id}"><span class="tag">${esc(d.lv)} · ${d.w.length} palavras</span><b>${esc(d.t)}</b><span class="small muted">${m} dominadas</span><span class="bar"><i style="width:${Math.round(m/d.w.length*100)}%"></i></span></button>`}).join('')}</div>`;
+ <div class="grid">${V.map(d=>{const m=d.w.filter(w=>(S.box[w[0]]||0)>=4).length;return `<button class="card" data-deck="${d.id}"><span class="tag">${esc(levelText(d.lv))} · ${d.w.length} palavras</span><b>${esc(d.t)}</b><span class="small muted">${m} dominadas</span><span class="bar"><i style="width:${Math.round(m/d.w.length*100)}%"></i></span></button>`}).join('')}</div>`;
 }
 function pickCard(d){const w=d.w.slice().sort((a,b)=>(S.box[a[0]]||0)-(S.box[b[0]]||0)||Math.random()-.5);const low=w.filter(x=>(S.box[x[0]]||0)===(S.box[w[0][0]]||0));return low[Math.floor(Math.random()*low.length)]}
 function vDeck(){
@@ -162,17 +163,17 @@ function diffWords(a,b){
 /* leitura */
 function vLer(id){
  if(id){const r=R.find(x=>x.id===id);return `<div class="lesson"><button class="back" data-go="ler">← Todas as leituras</button><p class="small muted">${r.lv}</p><h1>${esc(r.t)}</h1>${voiceNote()}<div class="row"><button class="btn g" data-read="${r.id}">Ouvir o texto</button></div><p style="font-size:19px;line-height:1.7">${esc(r.x)}</p><h2>Compreensão</h2><div id="exs">${r.q.map((x,i)=>exHTML({k:'mc',q:x.q,o:x.o},i)).join('')}</div></div>`}
- return `<h1>Leitura</h1><p class="muted">Textos originais, um por nível, com perguntas de compreensão.</p><div class="grid">${R.map(r=>`<button class="card" data-rd="${r.id}"><span class="tag">${r.lv}</span><b>${esc(r.t)}</b><span class="small muted">${r.q.length} perguntas</span></button>`).join('')}</div>`;
+ return `<h1>Leitura</h1><p class="muted">Textos originais, um por nível, com perguntas de compreensão.</p><div class="grid">${R.map(r=>`<button class="card" data-rd="${r.id}"><span class="tag">${esc(levelText(r.lv))}</span><b>${esc(r.t)}</b><span class="small muted">${r.q.length} perguntas</span></button>`).join('')}</div>`;
 }
 
 /* teste de nível */
 let PT=null;
 function vTeste(){
- if(!PT)return `<h1>Teste de nível</h1><p class="muted">Quinze perguntas, das mais fáceis às mais difíceis. No fim recebes uma sugestão de nível para orientar o teu estudo nesta app.</p><p class="note small">Este teste é apenas orientativo. O posicionamento oficial em PLNM é feito pela escola, com o teste de diagnóstico.</p><button class="btn" id="pstart">Começar</button>`;
+ if(!PT)return `<h1>Teste de nível</h1><p class="muted">Quinze perguntas, das mais fáceis às mais difíceis. O teste dá uma sugestão de estudo para A1–C1; não avalia o Nível Zero nem substitui o diagnóstico feito pela escola.</p><p class="note small">Este teste é apenas orientativo. O posicionamento oficial em PLNM é feito pela escola, com o teste de diagnóstico.</p><button class="btn" id="pstart">Começar</button>`;
  if(PT.i<P.length){const x=P[PT.i];return `<h1>Teste de nível</h1><p class="muted">Pergunta ${PT.i+1} de ${P.length}</p><div class="q"><b>${esc(x.q)}</b><div class="opts">${x.o.map((o,j)=>`<button class="opt" data-pt="${j}">${esc(o)}</button>`).join('')}</div></div>`}
  const by={};P.forEach((x,i)=>{by[x.lv]=(by[x.lv]||0)+(PT.a[i]===x.a?1:0)});
- let sug='A1';for(const l of LV){if((by[l.id]||0)>=2)sug=LV[Math.min(LV.indexOf(l)+1,LV.length-1)].id;else{sug=l.id;break}}
- return `<h1>Resultado</h1><p>Sugestão: começar pelo nível <b style="font-size:28px">${sug}</b>.</p><table class="ctab" style="max-width:420px">${LV.map(l=>`<tr><td>${l.id}</td><td>${by[l.id]||0} de 3 certas</td></tr>`).join('')}</table><p class="small muted">Critério: passa-se um nível com pelo menos 2 respostas certas em 3; a sugestão é o primeiro nível ainda não dominado.</p><div class="row"><button class="btn" data-setlv="${sug}">Estudar o nível ${sug}</button><button class="btn g" id="pagain">Repetir o teste</button></div>`;
+ let sug='A1';for(const l of LV.filter(x=>x.id!=='N0')){if((by[l.id]||0)>=2)sug=LV[Math.min(LV.indexOf(l)+1,LV.length-1)].id;else{sug=l.id;break}}
+ return `<h1>Resultado</h1><p>Sugestão: começar pelo nível <b style="font-size:28px">${sug}</b>.</p><table class="ctab" style="max-width:420px">${LV.filter(l=>l.id!=='N0').map(l=>`<tr><td>${l.id}</td><td>${by[l.id]||0} de 3 certas</td></tr>`).join('')}</table><p class="small muted">Critério: passa-se um nível com pelo menos 2 respostas certas em 3; a sugestão é o primeiro nível ainda não dominado.</p><div class="row"><button class="btn" data-setlv="${sug}">Estudar o nível ${sug}</button><button class="btn g" id="pagain">Repetir o teste</button></div>`;
 }
 
 /* professores */

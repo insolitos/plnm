@@ -1,7 +1,8 @@
 /* Português a Fundo — conteúdos (norma europeia do português, AO90) */
 window.PAF = (function(){
 const LV = [
- {id:'A1', n:'Iniciação · A1', d:'Nível Zero e A1: sobreviver na escola, apresentar-se, falar do dia a dia.'},
+ {id:'N0', label:'Nível Zero', n:'Nível Zero', d:'Primeiros passos na comunicação oral e escrita em português. Este percurso apoia a aprendizagem; o posicionamento cabe à escola.'},
+ {id:'A1', n:'Iniciação · A1', d:'Apresentar-se, falar do dia a dia e interagir em situações frequentes.'},
  {id:'A2', n:'Iniciação · A2', d:'Contar o que aconteceu, descrever o passado, dar instruções.'},
  {id:'B1', n:'Intermédio · B1', d:'Exprimir desejos e opiniões, relatar, usar o conjuntivo.'},
  {id:'B2', n:'Intermédio · B2', d:'Hipóteses, futuro do conjuntivo, infinitivo pessoal, textos de opinião.'},
@@ -10,6 +11,46 @@ const LV = [
 
 /* k:'mc' escolha múltipla (a = índice) | k:'gap' completar (a = respostas aceites) */
 const L = [
+/* ===================== NÍVEL ZERO ===================== */
+{id:'n0-primeiras-palavras',lv:'N0',t:'Primeiras palavras',tag:'Comunicação',
+b:`<p>Começa por reconhecer e usar palavras e expressões muito frequentes. Toca nas expressões sublinhadas para as ouvir. Podes responder apontando, dizendo ou escrevendo.</p>
+<table><thead><tr><th>Português</th><th>Significado</th></tr></thead><tbody>
+<tr><td class="say">Olá!</td><td>Hello!</td></tr><tr><td class="say">Bom dia!</td><td>Good morning!</td></tr>
+<tr><td class="say">Por favor.</td><td>Please.</td></tr><tr><td class="say">Sim. / Não.</td><td>Yes. / No.</td></tr>
+<tr><td class="say">Obrigado. / Obrigada.</td><td>Thank you.</td></tr></tbody></table>
+<p class="note">O inglês aparece apenas como apoio inicial. Usa, sempre que possível, também uma língua que conheças bem.</p>`,
+ex:[
+{k:'mc',q:'Queres agradecer. O que podes dizer?',o:['Por favor.','Obrigado. / Obrigada.','Não.'],a:1,e:'«Obrigado» ou «obrigada» serve para agradecer.'},
+{k:'mc',q:'O professor diz «Bom dia!». Que resposta combina?',o:['Bom dia!','Não percebo.','Até amanhã!'],a:0,e:'«Bom dia!» é uma saudação usada de manhã.'},
+{k:'gap',q:'Completa: Por ___ .',a:['favor'],e:'A expressão completa é «por favor».'}
+]},
+{id:'n0-na-escola',lv:'N0',t:'Comunicar na escola',tag:'Interação',
+b:`<p>Na escola, podes precisar de pedir ajuda. Aprende estas expressões curtas e ouve-as antes de as repetires.</p>
+<ul class="say"><li>Não percebo.</li><li>Pode repetir, por favor?</li><li>Mais devagar, por favor.</li><li>Ajuda-me, por favor.</li><li>Posso ir à casa de banho?</li></ul>
+<p class="note">No início, uma palavra, um gesto ou uma imagem também podem ajudar a comunicar. Não tens de dizer uma frase perfeita.</p>`,
+ex:[
+{k:'mc',q:'Não ouviste bem. O que podes pedir?',o:['Pode repetir, por favor?','Já acabei.','Bom dia!'],a:0,e:'Pedir para repetir ajuda-te a compreender.'},
+{k:'mc',q:'Precisas de ir à casa de banho. Escolhe:',o:['Posso ir à casa de banho?','Tenho treze anos.','Até logo!'],a:0,e:'Esta frase serve para pedir autorização.'},
+{k:'gap',q:'Não ___ . (não compreendo)',a:['percebo'],e:'«Não percebo» é uma expressão frequente em Portugal.'}
+]},
+{id:'n0-chamo-me',lv:'N0',t:'Dizer o nome',tag:'Apresentação',
+b:`<p>Usa estas expressões para dizer o teu nome. Podes completar com o teu próprio nome.</p>
+<p class="say">Olá. Chamo-me Lina.</p><p class="say">O meu nome é Lina.</p><p class="say">Eu sou a Lina.</p>
+<p class="note">Os nomes e as frases são exemplos. Podes adaptar as palavras à tua vida e à tua língua.</p>`,
+ex:[
+{k:'mc',q:'Qual expressão apresenta o nome?',o:['Chamo-me Lina.','Até amanhã.','Por favor.'],a:0,e:'«Chamo-me…» é uma forma de dizer o nome.'},
+{k:'gap',q:'Completa: O meu ___ é Lina.',a:['nome'],e:'«O meu nome é…» apresenta o nome.'},
+{k:'mc',q:'Depois de «Olá», qual pode ser a próxima frase?',o:['Chamo-me…','Não.','Casa de banho.'],a:0,e:'Podes cumprimentar e depois dizer o teu nome.'}
+]},
+{id:'n0-letras',lv:'N0',t:'Letras e palavras conhecidas',tag:'Leitura e escrita',
+b:`<p>Reconhece algumas letras e palavras importantes para a vida na escola. O alfabeto português tem 26 letras.</p>
+<p><b>Vogais:</b> <span class="say">A E I O U</span></p><p><b>Palavras:</b> <span class="say">ESCOLA · LIVRO · MÃE · NOME</span></p>
+<p class="note">Este exercício trabalha palavras e letras latinas. Se usas outro sistema de escrita ou ainda estás a aprender a ler e a escrever, precisas de apoio ajustado ao teu percurso.</p>`,
+ex:[
+{k:'mc',q:'Que letra começa a palavra «escola»?',o:['E','L','M'],a:0,e:'Escola começa pela letra E.'},
+{k:'mc',q:'Qual destas palavras é igual a «LIVRO»?',o:['LIVRO','LIVRA','LIRVO'],a:0,e:'Compara as letras pela ordem: L-I-V-R-O.'},
+{k:'gap',q:'Completa a palavra: N _ M E',a:['o'],e:'A palavra é NOME.'}
+]},
 /* ===================== A1 ===================== */
 {id:'a1-escola', lv:'A1', t:'Frases para a sala de aula', tag:'Nível Zero',
 b:`<p>Estas frases ajudam-te desde o primeiro dia. Ouve cada uma e repete em voz alta.</p>
@@ -460,6 +501,7 @@ ex:[
 
 /* Vocabulário: [palavra em PT-PT, gloss EN] */
 const V = [
+{id:'zero-primeiras-palavras',t:'Primeiras palavras',lv:'N0',w:[['olá','hello'],['bom dia','good morning'],['por favor','please'],['sim','yes'],['não','no'],['o livro','book'],['o lápis','pencil'],['a caneta','pen'],['a professora','teacher'],['a escola','school']]},
 {id:'escola',t:'Escola',lv:'A1',w:[['a sala de aula','classroom'],['o caderno','notebook'],['o lápis','pencil'],['a borracha','eraser'],['o estojo','pencil case'],['a mochila','school bag'],['o quadro','board'],['a biblioteca','library'],['o recreio','break / playground'],['o horário','timetable'],['o teste','test'],['os trabalhos de casa','homework'],['o professor bibliotecário','teacher librarian'],['a cantina','canteen']]},
 {id:'familia',t:'Família',lv:'A1',w:[['a mãe','mother'],['o pai','father'],['os pais','parents'],['o irmão','brother'],['a irmã','sister'],['o avô','grandfather'],['a avó','grandmother'],['o tio','uncle'],['a tia','aunt'],['o primo','cousin (m.)'],['a prima','cousin (f.)'],['o filho','son'],['a filha','daughter']]},
 {id:'casa',t:'Casa',lv:'A1',w:[['a cozinha','kitchen'],['a sala','living room'],['o quarto','bedroom'],['a casa de banho','bathroom'],['a varanda','balcony'],['o frigorífico','fridge'],['o fogão','stove'],['a cama','bed'],['o armário','cupboard / wardrobe'],['a janela','window'],['a porta','door'],['a chave','key']]},
@@ -476,6 +518,8 @@ const V = [
 
 /* Leituras originais */
 const R = [
+{id:'r-n0',lv:'N0',t:'Na escola',x:`Olá. Eu sou a Lina. Esta é a minha escola. Aqui está a sala. Este é o livro. Esta é a professora. Bom dia!`,
+q:[{q:'Como se chama a aluna?',o:['Lina','Ana','Iryna'],a:0},{q:'O que está na sala?',o:['um livro','um comboio','uma praia'],a:0},{q:'Que saudação aparece no fim?',o:['Boa noite!','Bom dia!','Adeus!'],a:1}]},
 {id:'r-a1',lv:'A1',t:'A Iryna',x:`Olá! Chamo-me Iryna e tenho treze anos. Sou da Ucrânia, mas agora moro em Oeiras, com a minha mãe e o meu irmão mais novo. Ando no 8.º ano. A minha escola é grande e tem uma biblioteca muito bonita. Gosto de ler e de desenhar. Ao fim de semana, passeio na praia com a minha família. Ainda não falo bem português, mas estudo todos os dias.`,
 q:[{q:'De onde é a Iryna?',o:['de Portugal','da Ucrânia','do Brasil'],a:1},{q:'Com quem mora?',o:['com a mãe e o irmão','com os avós','sozinha'],a:0},{q:'O que faz ao fim de semana?',o:['estuda na escola','passeia na praia','joga futebol'],a:1}]},
 {id:'r-a2',lv:'A2',t:'Um sábado diferente',x:`No sábado passado, acordei cedo porque fui com a turma ao Oceanário de Lisboa. Apanhámos o comboio às nove horas e chegámos às dez. Vimos tubarões, pinguins e uma lontra muito engraçada. Ao almoço, comemos sanduíches no jardim. Quando era pequeno, no meu país, também visitava aquários com o meu pai, mas este era muito maior. À tarde estava cansado, mas muito contente.`,
@@ -490,6 +534,8 @@ q:[{q:'Para o autor, a língua materna dos alunos é…',o:['um obstáculo','um 
 
 /* Ditados */
 const D = {
+N0:['Olá. Bom dia.','Chamo-me Lina.','Não percebo.','Pode repetir, por favor?','Este é o livro.'],
+
 A1:['Chamo-me Ana e tenho doze anos.','A escola fica perto da estação.','Hoje está muito frio.','Gosto de ler livros na biblioteca.','O meu irmão é alto.','Posso ir à casa de banho?'],
 A2:['Ontem fomos ao cinema com os nossos amigos.','Quando era pequena, vivia numa aldeia.','Estou a fazer os trabalhos de casa.','Não fales tão alto, por favor.','A minha mãe trabalha num hospital.'],
 B1:['Espero que tenhas um ótimo fim de semana.','Tenho estudado muito para o exame.','O livro foi escrito por uma autora angolana.','A cidade onde nasci fica longe do mar.'],
