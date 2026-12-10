@@ -4,7 +4,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const KEY='paf.v1';
-const freshState=()=>({lvl:'A1',done:{},box:{},streak:{last:'',n:0},dict:{},missions:{}});
+const freshState=()=>({lvl:'A1',done:{},box:{},streak:{last:'',n:0},dict:{},missions:{},errors:[]});
 function cleanState(o){
  const base=freshState();if(!o||typeof o!=='object'||Array.isArray(o))return base;
  const lvl=LV.some(x=>x.id===o.lvl)?o.lvl:'A1';
@@ -17,7 +17,8 @@ function cleanState(o){
  const dict=o.dict&&typeof o.dict==='object'&&!Array.isArray(o.dict)?o.dict:{};
  const rawMissions=o.missions&&typeof o.missions==='object'&&!Array.isArray(o.missions)?o.missions:{};
  const missions={};for(const [k,v] of Object.entries(rawMissions))if(v===true)missions[k]=true;
- return {lvl,done,box:cleanBox,streak,dict,missions};
+ const errors=Array.isArray(o.errors)?o.errors.filter(e=>e&&typeof e==='object'&&typeof e.question==='string'&&typeof e.answer==='string').slice(-80).map(e=>({key:String(e.key||''),kind:String(e.kind||''),item:String(e.item||''),question:e.question.slice(0,500),answer:e.answer.slice(0,500),count:Number.isFinite(+e.count)?Math.max(1,Math.floor(+e.count)):1,last:String(e.last||''),done:e.done===true})):[];
+ return {lvl,done,box:cleanBox,streak,dict,missions,errors};
 }
 let S=freshState();
 try{S=cleanState(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){}
@@ -88,6 +89,13 @@ const MISSIONS=[
  {id:'apresentar-se',lv:'A1',title:'Conhecer um colega',icon:'🤝',scene:'Um colega novo pergunta como te chamas.',heard:'Como te chamas?',question:'O que podes responder?',options:['Chamo-me…','Pode repetir?','Bom apetite!'],answer:0,model:'Chamo-me…',tip:'Podes completar a frase com o teu nome.'}
 ];
 let MRESULT=null;
+
+function vRever(){
+ const pending=S.errors.map((e,i)=>({e,i})).filter(x=>!x.e.done);
+ if(!pending.length)return `<h1>Rever os meus erros</h1><p class="note">Não há itens pendentes. Continua a praticar; se errares uma resposta, ela aparecerá aqui para reveres.</p><p><a class="btn g" href="#missoes">Voltar às missões</a></p>`;
+ return `<h1>Rever os meus erros</h1><p class="muted">Volta a pensar na resposta antes de a consultares. Estes registos ficam apenas neste dispositivo.</p><p class="small muted">${pending.length} itens por rever</p>
+ <div class="grid">${pending.map(({e,i})=>`<details class="q"><summary><span class="tag">${esc(e.kind)} · ${e.count} tentativa${e.count===1?'':'s'}</span><br><b>${esc(e.question)}</b></summary><p class="note"><b>Resposta de referência:</b> ${esc(e.answer)}</p><button class="btn g" data-errdone="${i}">Já revi este item</button></details>`).join('')}</div>`;
+}
 function vMissoes(){
  const completed=MISSIONS.filter(m=>S.missions[m.id]).length;
  return `<h1>Missões de comunicação</h1><p class="muted">Pratica situações reais da escola. Ouve a frase, escolhe uma resposta e repete o modelo em voz alta, se quiseres.</p>
@@ -120,7 +128,7 @@ function vInicio(){
  <p><b>O meu nível:</b></p>${lvlChips(S.lvl,'data-lv')}
  <p class="small muted">${esc(lv.n)} — ${esc(lv.d)} Não sabes o teu nível? <a href="#teste">Faz o teste de nível.</a></p>
  <div class="stats"><div class="stat"><b>${done}/${ls.length}</b><span class="small">lições ${esc(levelText(S.lvl))} concluídas</span></div><div class="stat"><b>${mastered}</b><span class="small">palavras dominadas</span></div><div class="stat"><b>${S.streak.n||0}</b><span class="small">dias seguidos</span></div></div>
- <div class="row"><button class="btn" data-open="${next.id}">Continuar: ${esc(next.t)}</button><a class="btn g" href="#verbos" style="display:inline-flex;align-items:center;text-decoration:none">Treinar verbos</a></div>
+ <div class="row"><button class="btn" data-open="${next.id}">Continuar: ${esc(next.t)}</button><a class="btn g" href="#verbos" style="display:inline-flex;align-items:center;text-decoration:none">Treinar verbos</a>${S.errors.filter(x=>!x.done).length?`<a class="btn g" href="#rever" style="display:inline-flex;align-items:center;text-decoration:none">Rever ${S.errors.filter(x=>!x.done).length} itens</a>`:''}</div>
  </div>
  <div class="tilebox">${tileSVG()}<div class="cap"><span class="small muted">Frase do dia — toca para ouvir</span><b class="say" role="button" tabindex="0">${esc(dayPhrase())}</b><span class="small muted">${total} lições concluídas em todos os níveis</span></div></div>
  </section>
@@ -147,7 +155,26 @@ function exHTML(x,i){
  return `<div class="q" data-i="${i}"><b>${i+1}.</b> ${esc(x.q)}<form class="row" data-g="${i}" style="margin-top:8px"><input class="t" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Resposta"><button class="btn g">Verificar</button></form><div class="fb"></div></div>`;
 }
 let ANS={};
-function markQ(i,ok,msg){const q=document.querySelector(`.q[data-i="${i}"]`),fb=q.querySelector('.fb');fb.className='fb '+(ok?'ok':'no');fb.textContent=msg;if(ANS[i]===undefined)ANS[i]=ok}
+function recordError(kind,item,question,answer){
+ const key=[kind,item,question].join('|'),old=S.errors.find(x=>x.key===key);
+ if(old){old.count=(old.count||1)+1;old.last=today();old.done=false}
+ else S.errors.push({key,kind,item,question:String(question).slice(0,500),answer:String(answer).slice(0,500),count:1,last:today(),done:false});
+ S.errors=S.errors.slice(-80);save();
+}
+function resolveError(kind,item,question){
+ const key=[kind,item,question].join('|'),old=S.errors.find(x=>x.key===key);
+ if(old&&!old.done){old.done=true;save()}
+}
+function questionError(i){
+ if(VIEW==='licao'){const l=L.find(x=>x.id===ARG),x=l?.ex[i];if(x)return {kind:'Lição',item:l.id,question:x.q,answer:x.k==='mc'?x.o[x.a]:x.a.join(' / ')}}
+ if(VIEW==='leitura'){const r=R.find(x=>x.id===ARG),x=r?.q[i];if(x)return {kind:'Leitura',item:r.id,question:x.q,answer:x.o[x.a]}}
+ return null;
+}
+function markQ(i,ok,msg){
+ const q=document.querySelector(`.q[data-i="${i}"]`),fb=q.querySelector('.fb');fb.className='fb '+(ok?'ok':'no');fb.textContent=msg;
+ if(ANS[i]===undefined){ANS[i]=ok;if(!ok){const x=questionError(i);if(x)recordError(x.kind,x.item,x.question,x.answer)}}
+ else if(ok&&!ANS[i]){const x=questionError(i);if(x)resolveError(x.kind,x.item,x.question)}
+}
 
 /* verbos */
 let VB='ser', DR=null;
@@ -278,10 +305,10 @@ function render(){
  ANS={};
  const h=(location.hash||'#inicio').slice(1);
  const m=h.match(/^(licao|leitura|missao)-(.+)$/);
- if(m){VIEW=m[1];ARG=m[2]}else{VIEW=['inicio','licoes','missoes','verbos','palavras','ouvir','ler','teste','professor'].includes(h)?h:'inicio';ARG=null}
+ if(m){VIEW=m[1];ARG=m[2]}else{VIEW=['inicio','licoes','missoes','rever','verbos','palavras','ouvir','ler','teste','professor'].includes(h)?h:'inicio';ARG=null}
  const nav=VIEW==='licao'?'licoes':VIEW==='leitura'?'ler':VIEW==='missao'?'missoes':VIEW;
  document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+nav));
- app.innerHTML=({inicio:vInicio,licoes:vLicoes,missoes:vMissoes,missao:()=>vMissao(ARG),licao:()=>vLesson(ARG),verbos:vVerbos,palavras:vPalavras,ouvir:vOuvir,ler:()=>vLer(),leitura:()=>vLer(ARG),teste:vTeste,professor:vProf})[VIEW]();
+ app.innerHTML=({inicio:vInicio,licoes:vLicoes,missoes:vMissoes,rever:vRever,missao:()=>vMissao(ARG),licao:()=>vLesson(ARG),verbos:vVerbos,palavras:vPalavras,ouvir:vOuvir,ler:()=>vLer(),leitura:()=>vLer(ARG),teste:vTeste,professor:vProf})[VIEW]();
  wireSpeakableElements();
  if(VIEW==='verbos'&&DR)drawDrill();
 }
@@ -298,8 +325,10 @@ app.addEventListener('click',e=>{
  if(d.manswer!==undefined){
   const m=MISSIONS.find(x=>x.id===ARG);if(!m)return;
   const choice=+d.manswer,correct=choice===m.answer;MRESULT={id:m.id,choice,correct};
+  if(correct)resolveError('Missão',m.id,m.question);else recordError('Missão',m.id,m.question,m.options[m.answer]);
   render();return
  }
+ if(d.errdone!==undefined){const x=S.errors[+d.errdone];if(x){x.done=true;save();render()}return}
  if(d.verb){VB=d.verb;render();return}
  if(d.go){if(d.go==='palavras'){DK=null;CARD=null}if(d.go==='missoes')MRESULT=null;go(d.go);return}
  if(t.id==='missionHear'){const m=MISSIONS.find(x=>x.id===ARG);if(m)speak(m.heard);return}
@@ -344,8 +373,8 @@ app.addEventListener('submit',e=>{
   else{markQ(i,false,'Ainda não. Tenta de novo.');if(f.dataset.tries){f.closest('.q').querySelector('.fb').textContent='Resposta: '+ex.a.join(' / ')+'. '+(ex.e||'')}f.dataset.tries=1}
   tick();return}
  if(f.id==='vf'){VB=$('#vin').value.trim().toLowerCase();if(VB==='por')VB='pôr';render();return}
- if(f.id==='df'){const v=$('#din').value,r=check(v,[DR.a]),fb=$('#dfb');if(r.r==='empty')return;DR.n++;if(r.r==='ok'){DR.ok++;fb.className='fb ok';fb.textContent='Certo: '+DR.a}else{fb.className='fb no';fb.textContent=(r.r==='accent'?'Quase — atenção ao acento: ':'Forma correta: ')+DR.a}tick();const p=fb.parentNode.querySelector('.small');p.textContent=`Treino · ${DR.ok}/${DR.n} certas`;speak(DR.a);return}
- if(f.id==='ditf'){const s=D[DS.lv][DS.i%D[DS.lv].length],r=diffWords(s,$('#dit').value);$('#dres').innerHTML=`<p class="diff">${r.h}</p><p>${r.pct}% das palavras certas. Original: <b>${esc(s)}</b></p><p class="small muted">Verde: palavra em falta. Riscado: palavra a mais ou diferente. Revê também maiúsculas e pontuação.</p>`;tick();return}
+ if(f.id==='df'){const v=$('#din').value,r=check(v,[DR.a]),fb=$('#dfb');if(r.r==='empty')return;DR.n++;if(r.r==='ok'){DR.ok++;fb.className='fb ok';fb.textContent='Certo: '+DR.a;resolveError('Verbo',DR.v+'|'+DR.t+'|'+DR.p,DR.t+' — '+DR.p)}else{fb.className='fb no';fb.textContent=(r.r==='accent'?'Quase — atenção ao acento: ':'Forma correta: ')+DR.a;recordError('Verbo',DR.v+'|'+DR.t+'|'+DR.p,DR.t+' — '+DR.p,DR.a)}tick();const p=fb.parentNode.querySelector('.small');p.textContent=`Treino · ${DR.ok}/${DR.n} certas`;speak(DR.a);return}
+ if(f.id==='ditf'){const s=D[DS.lv][DS.i%D[DS.lv].length],r=diffWords(s,$('#dit').value);if(r.pct<100)recordError('Ditado',DS.lv+'-'+DS.i,'Escreve o que ouves: '+s,s);else resolveError('Ditado',DS.lv+'-'+DS.i,'Escreve o que ouves: '+s);$('#dres').innerHTML=`<p class="diff">${r.h}</p><p>${r.pct}% das palavras certas. Original: <b>${esc(s)}</b></p><p class="small muted">Verde: palavra em falta. Riscado: palavra a mais ou diferente. Revê também maiúsculas e pontuação.</p>`;tick();return}
 });
 render();RENDER_READY=true;
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
