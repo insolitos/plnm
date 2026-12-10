@@ -291,14 +291,20 @@ function vProf(){
  const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));
  const completed=L.filter(l=>(S.done[l.id]||0)>=70).length;
  const mastered=V.flatMap(d=>d.w).filter(w=>(S.box[w[0]]||0)>=4).length;
- const report=L.map(l=>{const score=S.done[l.id]||0;return `<tr><td>${esc(levelText(l.lv))}</td><td>${esc(l.t)}</td><td>${score?`${score}%`:'—'}</td><td>${score>=70?'Concluída':score?'Em curso':'Por iniciar'}</td></tr>`}).join('');
+ const missionsDone=MISSIONS.filter(m=>S.missions[m.id]).length;
+ const portfolioTotal=Object.values(CAN_DO).flat().length;
+ const portfolioCompleted=Object.keys(CAN_DO).reduce((n,lv)=>n+portfolioDone(lv),0);
+ const report=[];
+ for(const l of L){const score=S.done[l.id]||0;report.push(`<tr><td>Lição</td><td>${esc(levelText(l.lv))}</td><td>${esc(l.t)}</td><td>${score?`${score}%`:'—'}</td><td>${score>=70?'Concluída':score?'Em curso':'Por iniciar'}</td></tr>`)}
+ for(const m of MISSIONS)report.push(`<tr><td>Missão</td><td>${esc(levelText(m.lv))}</td><td>${esc(m.title)}</td><td>—</td><td>${S.missions[m.id]?'Concluída':'Por fazer'}</td></tr>`);
+ for(const lv of Object.keys(CAN_DO))CAN_DO[lv].forEach((text,i)=>report.push(`<tr><td>Autoavaliação</td><td>${esc(levelText(lv))}</td><td>${esc(text)}</td><td>—</td><td>${S.portfolio[lv+'-'+i]?'Assinalado':'Por assinalar'}</td></tr>`));
  return `<div class="lesson"><h1>Para professores e famílias</h1>
  <p><b>Português a Fundo</b> é uma aplicação gratuita de estudo autónomo de Português Língua Não Materna (PLNM), pensada para alunos do ensino básico e secundário em Portugal. Segue a <b>norma europeia</b> do português e o <b>Acordo Ortográfico de 1990</b>.</p>
  <h2>Progresso neste dispositivo</h2>
  <p class="small muted">Este resumo refere-se apenas ao progresso guardado neste navegador. Não envia dados para nenhum servidor.</p>
- <div class="stats"><div class="stat"><b>${completed}/${L.length}</b><span class="small">lições concluídas</span></div><div class="stat"><b>${mastered}</b><span class="small">palavras nas caixas 4–5</span></div><div class="stat"><b>${S.streak.n||0}</b><span class="small">dias seguidos</span></div></div>
+ <div class="stats"><div class="stat"><b>${completed}/${L.length}</b><span class="small">lições concluídas</span></div><div class="stat"><b>${missionsDone}/${MISSIONS.length}</b><span class="small">missões concluídas</span></div><div class="stat"><b>${portfolioCompleted}/${portfolioTotal}</b><span class="small">objetivos «Já consigo»</span></div><div class="stat"><b>${mastered}</b><span class="small">palavras nas caixas 4–5</span></div><div class="stat"><b>${S.streak.n||0}</b><span class="small">dias seguidos</span></div></div>
  <div class="row"><button class="btn g" id="pexport">Descarregar relatório CSV</button></div>
- <details style="margin:14px 0"><summary>Ver resultados por lição</summary><div class="scroll"><table class="ctab"><thead><tr><th>Nível</th><th>Lição</th><th>Melhor resultado</th><th>Estado</th></tr></thead><tbody>${report}</tbody></table></div></details>
+ <details style="margin:14px 0"><summary>Ver progresso por atividade</summary><div class="scroll"><table class="ctab"><thead><tr><th>Tipo</th><th>Nível</th><th>Atividade ou objetivo</th><th>Resultado</th><th>Estado</th></tr></thead><tbody>${report.join('')}</tbody></table></div></details>
  <h2>Organização por níveis</h2>
  <p>Os conteúdos seguem os níveis de proficiência do Quadro Europeu Comum de Referência para as Línguas, tal como estão organizados no PLNM: <b>Nível Zero</b> e <b>Iniciação (A1, A2)</b>, <b>Intermédio (B1, B2)</b> e <b>Avançado (C1)</b>. Para A1, A2 e B1, os temas acompanham as Aprendizagens Essenciais de PLNM; B2 e C1 aprofundam estruturas que os alunos encontram no currículo de Português.</p>
  <h2>O que a app faz</h2><ul>
@@ -375,9 +381,12 @@ app.addEventListener('click',e=>{
  if(d.pt!==undefined){PT.a.push(+d.pt);PT.i++;render();return}
  if(t.id==='pexport'){
   const quote=v=>'"'+String(v??'').replaceAll('"','""')+'"';
-  const rows=[['Tipo','Nível','Elemento','Melhor resultado (%)','Estado']];
-  for(const l of L){const score=S.done[l.id]||0;rows.push(['Lição',levelText(l.lv),l.t,score,score>=70?'Concluída':score?'Em curso':'Por iniciar'])}
+  const rows=[['Tipo','Nível','Elemento','Resultado','Estado']];
+  for(const l of L){const score=S.done[l.id]||0;rows.push(['Lição',levelText(l.lv),l.t,score?score+'%':'',score>=70?'Concluída':score?'Em curso':'Por iniciar'])}
   for(const d of V)for(const w of d.w){const box=S.box[w[0]]||0;rows.push(['Vocabulário',levelText(d.lv),w[0],box+'/5',box>=4?'Dominada':'Em revisão'])}
+  for(const m of MISSIONS)rows.push(['Missão',levelText(m.lv),m.title,S.missions[m.id]?'Concluída':'',S.missions[m.id]?'Concluída':'Por fazer']);
+  for(const lv of Object.keys(CAN_DO))CAN_DO[lv].forEach((item,i)=>rows.push(['Autoavaliação',levelText(lv),item,S.portfolio[lv+'-'+i]?'Assinalado':'',S.portfolio[lv+'-'+i]?'Assinalado':'Por assinalar']));
+  for(const e of S.errors.filter(x=>!x.done))rows.push(['Erro a rever','',e.question,e.count+' tentativa(s)','Pendente']);
   const csv=String.fromCharCode(65279)+rows.map(row=>row.map(quote).join(';')).join(String.fromCharCode(13,10));
   const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
   a.href=url;a.download='progresso_portugues_a_fundo_'+today()+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);return
