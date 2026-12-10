@@ -107,7 +107,7 @@ function markQ(i,ok,msg){const q=document.querySelector(`.q[data-i="${i}"]`),fb=
 let VB='ser', DR=null;
 function vVerbos(){
  const c=C.conj(VB);
- return `<h1>Verbos</h1><p class="muted">Conjugador com ${C.LIST.length} verbos frequentes (regulares e irregulares), segundo a norma europeia. Toca numa forma para a ouvir.</p>
+ return `<h1>Verbos</h1><p class="muted">Conjugador com ${C.LIST.length} verbos frequentes (regulares e irregulares), segundo a norma europeia. Toca numa forma para a ouvir. O treino inclui nove tempos e formas do imperativo afirmativo e negativo quando existem.</p>
  <form class="row" id="vf"><input class="t" id="vin" list="vlist" value="${esc(VB)}" aria-label="Verbo" autocomplete="off"><datalist id="vlist">${C.LIST.map(v=>`<option value="${esc(v)}">`).join('')}</datalist><button class="btn">Conjugar</button><button class="btn g" type="button" id="drill">Treinar conjugação</button></form>
  <div id="drillbox"></div>
  ${c?`<h2 style="margin-top:20px">${esc(c.v)} <span class="small muted" style="font-family:inherit">${esc(c.g)}${c.irr?' · irregular':' · regular'}</span></h2>
@@ -117,8 +117,19 @@ function vVerbos(){
  <p class="small muted">A forma «vós» é hoje pouco usada no português europeu corrente; aparece para referência. Em compostos usa-se o particípio: <i>tenho ${esc(c.part)}, tinha ${esc(c.part)}</i>.</p>`
  :`<p class="warn">Este verbo ainda não está incluído. Escolhe um da lista.</p>`}`;
 }
-const DT=[0,1,2,3,4,5,6,7,8];
-function newDrill(){const v=C.LIST[Math.floor(Math.random()*C.LIST.length)],c=C.conj(v),ti=DT[Math.floor(Math.random()*DT.length)],pi=[0,1,2,3,5][Math.floor(Math.random()*5)];DR={v,t:c.T[ti][0],p:C.P[pi],a:c.T[ti][1][pi],n:(DR?DR.n:0),ok:(DR?DR.ok:0)};drawDrill()}
+const TENSES=[0,1,2,3,4,5,6,7,8], PERSONS=[0,1,2,3,5];
+function drillQuestions(c){
+ const qs=[];
+ for(const ti of TENSES)for(const pi of PERSONS)qs.push({t:c.T[ti][0],p:C.P[pi],a:c.T[ti][1][pi]});
+ for(const mode of ['a','n'])for(let i=0;i<c.imp.p.length;i++){
+  const answer=c.imp[mode][i];if(answer&&answer!=='—')qs.push({t:'Imperativo '+(mode==='a'?'afirmativo':'negativo'),p:c.imp.p[i],a:answer});
+ }
+ return qs;
+}
+function newDrill(){
+ const v=C.LIST[Math.floor(Math.random()*C.LIST.length)],c=C.conj(v),qs=drillQuestions(c),q=qs[Math.floor(Math.random()*qs.length)];
+ DR={v,t:q.t,p:q.p,a:q.a,n:(DR?DR.n:0),ok:(DR?DR.ok:0)};drawDrill()
+}
 function drawDrill(){const b=$('#drillbox');if(!b||!DR)return;b.innerHTML=`<div class="q"><p class="small muted">Treino · ${DR.ok}/${DR.n} certas</p><p><b>${esc(DR.v)}</b> — ${esc(DR.t)} — <b>${esc(DR.p)}</b></p>${keysHTML()}<form class="row" id="df"><input class="t" id="din" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Forma verbal"><button class="btn">Verificar</button><button class="btn g" type="button" id="dnext">Outro</button></form><div class="fb" id="dfb"></div></div>`;$('#din').focus()}
 
 /* vocabulário (Leitner, 5 caixas) */
