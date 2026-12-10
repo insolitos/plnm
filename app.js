@@ -4,7 +4,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const KEY='paf.v1';
-const freshState=()=>({lvl:'A1',done:{},box:{},streak:{last:'',n:0},dict:{}});
+const freshState=()=>({lvl:'A1',done:{},box:{},streak:{last:'',n:0},dict:{},missions:{}});
 function cleanState(o){
  const base=freshState();if(!o||typeof o!=='object'||Array.isArray(o))return base;
  const lvl=LV.some(x=>x.id===o.lvl)?o.lvl:'A1';
@@ -15,7 +15,9 @@ function cleanState(o){
  const st=o.streak&&typeof o.streak==='object'?o.streak:{};
  const streak={last:/^\d{4}-\d{2}-\d{2}$/.test(st.last||'')?st.last:'',n:Number.isFinite(+st.n)?Math.max(0,Math.floor(+st.n)):0};
  const dict=o.dict&&typeof o.dict==='object'&&!Array.isArray(o.dict)?o.dict:{};
- return {lvl,done,box:cleanBox,streak,dict};
+ const rawMissions=o.missions&&typeof o.missions==='object'&&!Array.isArray(o.missions)?o.missions:{};
+ const missions={};for(const [k,v] of Object.entries(rawMissions))if(v===true)missions[k]=true;
+ return {lvl,done,box:cleanBox,streak,dict,missions};
 }
 let S=freshState();
 try{S=cleanState(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){}
@@ -78,6 +80,34 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b
 const lvlChips=(cur,attr)=>`<div class="lvls" role="group" aria-label="Nível">${LV.map(l=>`<button class="chip" ${attr}="${l.id}" aria-pressed="${l.id===cur}">${esc(l.label||l.id)}</button>`).join('')}</div>`;
 const lessonsOf=lv=>L.filter(l=>l.lv===lv);
 const levelText=id=>LV.find(l=>l.id===id)?.label||id;
+const MISSIONS=[
+ {id:'cumprimentar',lv:'N0',title:'Cumprimentar de manhã',icon:'👋',scene:'Chegas à sala e a professora cumprimenta-te.',heard:'Bom dia!',question:'O que podes responder?',options:['Bom dia!','Até amanhã!','Não percebo.'],answer:0,model:'Bom dia, professora.',tip:'De manhã, podes responder «Bom dia!».'},
+ {id:'pedir-repeticao',lv:'N0',title:'Pedir para repetir',icon:'👂',scene:'A professora dá uma instrução, mas não a ouviste bem.',heard:'Abre o livro na página cinco.',question:'O que podes pedir?',options:['Pode repetir, por favor?','Já acabei.','Até logo!'],answer:0,model:'Pode repetir, por favor?',tip:'Pedir para repetir ajuda-te a compreender. Também podes acompanhar o pedido com um gesto.'},
+ {id:'pedir-material',lv:'A1',title:'Pedir uma caneta',icon:'✏️',scene:'Queres escrever, mas não tens caneta.',heard:'O teu colega está ao teu lado.',question:'O que lhe podes dizer?',options:['Emprestas-me uma caneta, por favor?','Onde fica a biblioteca?','Tenho treze anos.'],answer:0,model:'Emprestas-me uma caneta, por favor?',tip:'«Por favor» torna o pedido mais cordial.'},
+ {id:'encontrar-biblioteca',lv:'A1',title:'Encontrar a biblioteca',icon:'📚',scene:'Estás no corredor e queres encontrar a biblioteca.',heard:'Onde fica a biblioteca?',question:'Qual é a resposta adequada?',options:['Fica ao lado da cantina.','Chamo-me Lina.','Não tenho um lápis.'],answer:0,model:'A biblioteca fica ao lado da cantina.',tip:'Usa «Onde fica…?» para perguntar por um lugar.'},
+ {id:'apresentar-se',lv:'A1',title:'Conhecer um colega',icon:'🤝',scene:'Um colega novo pergunta como te chamas.',heard:'Como te chamas?',question:'O que podes responder?',options:['Chamo-me…','Pode repetir?','Bom apetite!'],answer:0,model:'Chamo-me…',tip:'Podes completar a frase com o teu nome.'}
+];
+let MRESULT=null;
+function vMissoes(){
+ const completed=MISSIONS.filter(m=>S.missions[m.id]).length;
+ return `<h1>Missões de comunicação</h1><p class="muted">Pratica situações reais da escola. Ouve a frase, escolhe uma resposta e repete o modelo em voz alta, se quiseres.</p>
+ <p class="note small">As imagens são pistas visuais; também podes ouvir cada frase. O progresso fica guardado neste dispositivo.</p>
+ <div class="stats"><div class="stat"><b>${completed}/${MISSIONS.length}</b><span class="small">missões concluídas</span></div></div>
+ <div class="grid">${MISSIONS.map(m=>`<button class="card" data-mission="${m.id}"><span class="tag">${esc(levelText(m.lv))} · ${S.missions[m.id]?'Concluída':'Por fazer'}</span><b><span aria-hidden="true">${m.icon}</span> ${esc(m.title)}</b><span class="small muted">${esc(m.scene)}</span></button>`).join('')}</div>`;
+}
+function vMissao(id){
+ const m=MISSIONS.find(x=>x.id===id);if(!m)return vMissoes();
+ const result=MRESULT&&MRESULT.id===id?MRESULT:null;
+ return `<div class="lesson"><button class="back" data-go="missoes">← Todas as missões</button><p class="small muted">${esc(levelText(m.lv))} · Missão de comunicação</p><h1>${m.icon} ${esc(m.title)}</h1>
+ <div class="q"><p class="small muted">Situação</p><p><b>${esc(m.scene)}</b></p>
+ <div class="row"><button class="btn g" id="missionHear">Ouvir a frase</button></div>
+ <p class="say" style="font-size:20px;margin-top:12px">${esc(m.heard)}</p>
+ <h2 style="margin-top:20px">${esc(m.question)}</h2>
+ <div class="opts">${m.options.map((o,i)=>`<button class="opt ${result&&result.choice===i?(result.correct?'ok':'no'):''}" data-manswer="${i}">${esc(o)}</button>`).join('')}</div>
+ ${result?result.correct?`<p class="fb ok">Muito bem! ${esc(m.tip)}</p><p class="note"><b>Repete, se quiseres:</b> <span class="say">${esc(m.model)}</span></p><div class="row"><button class="btn g" id="missionModel">Ouvir o modelo</button><button class="btn" id="missionComplete">Já pratiquei</button></div>`:`<p class="fb no">Ainda não. Tenta outra resposta. ${esc(m.tip)}</p>`:''}
+ </div></div>`;
+}
+
 
 function vInicio(){
  const lv=LV.find(l=>l.id===S.lvl), ls=lessonsOf(S.lvl), done=ls.filter(l=>S.done[l.id]>=70).length;
@@ -86,7 +116,7 @@ function vInicio(){
  const total=L.filter(l=>S.done[l.id]>=70).length;
  return `<section class="hero"><div>
  <h1>Aprende português a fundo, ao teu ritmo.</h1>
- <p class="muted">Gramática explicada com exemplos que podes ouvir, exercícios com correção imediata, verbos, vocabulário, ditados e leituras — da Iniciação ao nível Avançado, segundo a norma europeia.</p>
+ <p class="muted">Lições, missões de comunicação, verbos, vocabulário, ditados e leituras para aprender do Nível Zero ao nível Avançado, segundo a norma europeia.</p>
  <p><b>O meu nível:</b></p>${lvlChips(S.lvl,'data-lv')}
  <p class="small muted">${esc(lv.n)} — ${esc(lv.d)} Não sabes o teu nível? <a href="#teste">Faz o teste de nível.</a></p>
  <div class="stats"><div class="stat"><b>${done}/${ls.length}</b><span class="small">lições ${esc(levelText(S.lvl))} concluídas</span></div><div class="stat"><b>${mastered}</b><span class="small">palavras dominadas</span></div><div class="stat"><b>${S.streak.n||0}</b><span class="small">dias seguidos</span></div></div>
@@ -247,11 +277,11 @@ let VIEW='inicio', ARG=null;
 function render(){
  ANS={};
  const h=(location.hash||'#inicio').slice(1);
- const m=h.match(/^(licao|leitura)-(.+)$/);
- if(m){VIEW=m[1];ARG=m[2]}else{VIEW=['inicio','licoes','verbos','palavras','ouvir','ler','teste','professor'].includes(h)?h:'inicio';ARG=null}
- const nav=VIEW==='licao'?'licoes':VIEW==='leitura'?'ler':VIEW;
+ const m=h.match(/^(licao|leitura|missao)-(.+)$/);
+ if(m){VIEW=m[1];ARG=m[2]}else{VIEW=['inicio','licoes','missoes','verbos','palavras','ouvir','ler','teste','professor'].includes(h)?h:'inicio';ARG=null}
+ const nav=VIEW==='licao'?'licoes':VIEW==='leitura'?'ler':VIEW==='missao'?'missoes':VIEW;
  document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+nav));
- app.innerHTML=({inicio:vInicio,licoes:vLicoes,licao:()=>vLesson(ARG),verbos:vVerbos,palavras:vPalavras,ouvir:vOuvir,ler:()=>vLer(),leitura:()=>vLer(ARG),teste:vTeste,professor:vProf})[VIEW]();
+ app.innerHTML=({inicio:vInicio,licoes:vLicoes,missoes:vMissoes,missao:()=>vMissao(ARG),licao:()=>vLesson(ARG),verbos:vVerbos,palavras:vPalavras,ouvir:vOuvir,ler:()=>vLer(),leitura:()=>vLer(ARG),teste:vTeste,professor:vProf})[VIEW]();
  wireSpeakableElements();
  if(VIEW==='verbos'&&DR)drawDrill();
 }
@@ -264,8 +294,17 @@ app.addEventListener('click',e=>{
  if(d.lv){S.lvl=d.lv;save();render();return}
  if(d.lf){LF=d.lf;render();return}
  if(d.open){go('licao-'+d.open);return}
+ if(d.mission){MRESULT=null;go('missao-'+d.mission);return}
+ if(d.manswer!==undefined){
+  const m=MISSIONS.find(x=>x.id===ARG);if(!m)return;
+  const choice=+d.manswer,correct=choice===m.answer;MRESULT={id:m.id,choice,correct};
+  render();return
+ }
  if(d.verb){VB=d.verb;render();return}
- if(d.go){if(d.go==='palavras'){DK=null;CARD=null}go(d.go);return}
+ if(d.go){if(d.go==='palavras'){DK=null;CARD=null}if(d.go==='missoes')MRESULT=null;go(d.go);return}
+ if(t.id==='missionHear'){const m=MISSIONS.find(x=>x.id===ARG);if(m)speak(m.heard);return}
+ if(t.id==='missionModel'){const m=MISSIONS.find(x=>x.id===ARG);if(m)speak(m.model);return}
+ if(t.id==='missionComplete'){const m=MISSIONS.find(x=>x.id===ARG);if(m&&MRESULT&&MRESULT.correct){S.missions[m.id]=true;save();tick();MRESULT=null;go('missoes')}return}
  if(d.setlv){S.lvl=d.setlv;save();PT=null;go('inicio');return}
  if(d.q!==undefined){const ex=(VIEW==='licao'?L.find(l=>l.id===ARG).ex:R.find(r=>r.id===ARG).q)[+d.q];const ok=+d.o===ex.a;t.classList.add(ok?'ok':'no');markQ(+d.q,ok,ok?('Certo! '+(ex.e||'')).trim():'Ainda não. Tenta outra opção.');tick();return}
  if(t.id==='fin'){const l=L.find(x=>x.id===d.id),n=l.ex.length,ok=Object.values(ANS).filter(Boolean).length,pct=Math.round(ok/n*100);const ans=Object.keys(ANS).length;$('#res').textContent=ans<n?`Respondeste a ${ans} de ${n}. Responde a todas para teres o resultado.`:`Acertaste à primeira ${ok} de ${n} (${pct}%). ${pct>=70?'Lição concluída!':'Revê a explicação e tenta de novo para chegares aos 70%.'}`;if(ans>=n){S.done[l.id]=Math.max(S.done[l.id]||0,pct);save()}return}
@@ -294,7 +333,7 @@ app.addEventListener('click',e=>{
  }
  if(t.id==='pcopy'){const v=$('#pcode').value;navigator.clipboard?.writeText(v).then(()=>$('#pmsg').textContent='Copiado.',()=>{$('#pcode').select();$('#pmsg').textContent='Seleciona e copia manualmente.'});return}
  if(t.id==='pload'){try{const o=JSON.parse(decodeURIComponent(escape(atob($('#pcode').value.trim()))));if(!o||typeof o!=='object'||Array.isArray(o)||!o.done||typeof o.done!=='object'||Array.isArray(o.done))throw 0;S=cleanState(o);save();$('#pmsg').textContent='Progresso carregado.';render()}catch(err){$('#pmsg').textContent='Código inválido.'}return}
- if(t.id==='preset'){if(t.dataset.c){S={lvl:'A1',done:{},box:{},streak:{last:'',n:0},dict:{}};save();render()}else{t.dataset.c=1;t.textContent='Confirmar: apagar tudo'}return}
+ if(t.id==='preset'){if(t.dataset.c){S=freshState();save();render()}else{t.dataset.c=1;t.textContent='Confirmar: apagar tudo'}return}
 });
 app.addEventListener('submit',e=>{
  e.preventDefault();const f=e.target;
