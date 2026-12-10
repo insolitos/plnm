@@ -125,13 +125,17 @@ function vVerbos(){
  const c=C.conj(VB);
  return `<h1>Verbos</h1><p class="muted">Conjugador com ${C.LIST.length} verbos frequentes (regulares e irregulares), segundo a norma europeia. Toca numa forma para a ouvir. O treino inclui nove tempos e formas do imperativo afirmativo e negativo quando existem.</p>
  <form class="row" id="vf"><input class="t" id="vin" list="vlist" value="${esc(VB)}" aria-label="Verbo" autocomplete="off"><datalist id="vlist">${C.LIST.map(v=>`<option value="${esc(v)}">`).join('')}</datalist><button class="btn">Conjugar</button><button class="btn g" type="button" id="drill">Treinar conjugação</button></form>
+ <details open style="margin:14px 0"><summary><b>Verbos disponíveis (${C.LIST.length})</b></summary>
+ <p class="small muted">Seleciona um verbo para ver a conjugação.</p>
+ <div class="lvls" role="group" aria-label="Verbos disponíveis">${C.LIST.map(v=>`<button class="chip" type="button" data-verb="${esc(v)}" aria-label="Conjugar o verbo ${esc(v)}">${esc(v)}</button>`).join('')}</div>
+ </details>
  <div id="drillbox"></div>
  ${c?`<h2 style="margin-top:20px">${esc(c.v)} <span class="small muted" style="font-family:inherit">${esc(c.g)}${c.irr?' · irregular':' · regular'}</span></h2>
  <p class="small">Gerúndio: <b class="say">${esc(c.ger)}</b> · Particípio: <b class="say">${esc(c.part)}</b></p>
  <div class="tenses">${c.T.map(([t,f])=>`<div class="tense"><h3>${esc(t)}</h3><table class="ctab">${f.map((x,i)=>`<tr><td>${esc(C.P[i])}</td><td class="say">${esc(x)}</td></tr>`).join('')}</table></div>`).join('')}
  <div class="tense"><h3>Imperativo</h3><table class="ctab"><tr><th></th><th>afirmativo</th><th>negativo</th></tr>${c.imp.p.map((p,i)=>`<tr><td>${p}</td><td class="say">${esc(c.imp.a[i])}</td><td class="say">${esc(c.imp.n[i])}</td></tr>`).join('')}</table></div></div>
  <p class="small muted">A forma «vós» é hoje pouco usada no português europeu corrente; aparece para referência. Em compostos usa-se o particípio: <i>tenho ${esc(c.part)}, tinha ${esc(c.part)}</i>.</p>`
- :`<p class="warn">Este verbo ainda não está incluído. Escolhe um da lista.</p>`}`;
+ :`<p class="warn">Este verbo ainda não está incluído. Escolhe um dos verbos disponíveis na lista acima.</p>`}`;
 }
 const TENSES=[0,1,2,3,4,5,6,7,8], PERSONS=[0,1,2,3,5];
 function drillQuestions(c){
@@ -260,6 +264,7 @@ app.addEventListener('click',e=>{
  if(d.lv){S.lvl=d.lv;save();render();return}
  if(d.lf){LF=d.lf;render();return}
  if(d.open){go('licao-'+d.open);return}
+ if(d.verb){VB=d.verb;render();return}
  if(d.go){if(d.go==='palavras'){DK=null;CARD=null}go(d.go);return}
  if(d.setlv){S.lvl=d.setlv;save();PT=null;go('inicio');return}
  if(d.q!==undefined){const ex=(VIEW==='licao'?L.find(l=>l.id===ARG).ex:R.find(r=>r.id===ARG).q)[+d.q];const ok=+d.o===ex.a;t.classList.add(ok?'ok':'no');markQ(+d.q,ok,ok?('Certo! '+(ex.e||'')).trim():'Ainda não. Tenta outra opção.');tick();return}
