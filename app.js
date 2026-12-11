@@ -28,20 +28,119 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 function tick(){const t=today();if(S.streak.last===t)return;const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');S.streak.n=S.streak.last===ys?S.streak.n+1:1;S.streak.last=t;save()}
 
 /* ---------- voz (síntese de fala) ---------- */
-let VOICE=null, VNOTE='', RENDER_READY=false;
-function pickVoice(){
- const previous=VNOTE;
- if(!('speechSynthesis' in window)){VNOTE='Este navegador não tem síntese de voz. Podes continuar a ler as frases no ecrã.';if(RENDER_READY)render();return}
- const vs=speechSynthesis.getVoices();
- VOICE=vs.find(v=>/pt[-_]PT/i.test(v.lang))||null;
- if(!VOICE){const any=vs.find(v=>/^pt/i.test(v.lang));VOICE=any||null;VNOTE=any?'Não foi encontrada uma voz de português europeu neste dispositivo; está a ser usada a voz «'+any.name+'», que pode ter outra pronúncia. Podes instalar a voz «Português (Portugal)» nas definições do sistema.':'Não foi encontrada uma voz portuguesa. Podes continuar a ler as frases no ecrã ou instalar uma voz nas definições do dispositivo.'}else VNOTE='';
- if(previous!==VNOTE&&RENDER_READY)render();
+let VOICE=null, VNOTE='', RENDER_READY=false, RATE=1;
+const SYNTH=window.speechSynthesis||null;
+let speechRequest=null, activeUtterance=null, speechWait=null, speechDelay=null, speechWatchdog=null;
+function speechStatus(text,busy=false,error=false){
+ const box=$('#speech-tools'),status=$('#speech-status'),stop=$('#speech-stop');
+ if(box)box.hidden=!text;
+ if(status){status.textContent=text;status.className=error?'warn small':'small muted'}
+ if(stop)stop.hidden=!busy;
 }
-if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-let RATE=1;
-function speak(t,rate){
- if(!('speechSynthesis' in window))return;
- try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-PT';if(VOICE)u.voice=VOICE;u.rate=rate||RATE;speechSynthesis.speak(u)}catch(e){}
+function updateVoiceNotes(){
+ app.querySelectorAll('[data-voice-note]').forEach(el=>{el.textContent=VNOTE;el.hidden=!VNOTE});
+}
+function pickVoice(){
+ if(!SYNTH||typeof window.SpeechSynthesisUtterance!=='function'){
+  VNOTE='A leitura em voz alta não está disponível neste navegador. Experimenta abrir a app no Chrome, Edge ou Safari.';updateVoiceNotes();return [];
+ }
+ let voices=[];
+ try{voices=SYNTH.getVoices()||[]}catch(e){
+  VNOTE='Não foi possível carregar as vozes. Tenta novamente ou reabre a página.';updateVoiceNotes();return voices;
+ }
+ const pt=v=>String(v.lang||'').replace(/_/g,'-').toLowerCase();
+ VOICE=voices.find(v=>pt(v)==='pt-pt'&&v.localService)||
+  voices.find(v=>pt(v)==='pt-pt')||
+  voices.find(v=>pt(v).startsWith('pt')&&v.localService)||
+  voices.find(v=>pt(v).startsWith('pt'))||null;
+ VNOTE=VOICE?(pt(VOICE)==='pt-pt'?'':'Este dispositivo está a usar outra voz portuguesa. Para ouvir português europeu, instala uma voz de Português (Portugal) nas definições do sistema.') :
+  voices.length?'Não foi encontrada uma voz portuguesa. Instala uma voz de Português (Portugal) nas definições do sistema.':'';
+ updateVoiceNotes();return voices;
+}
+function speechChunks(text){
+ const parts=String(text).replace(/\s+/g,' ').trim().match(/[^.!?…]+(?:[.!?…]+|$)/g)||[];
+ const chunks=[];
+ for(let part of parts){part=part.trim();while(part.length>160){let at=part.lastIndexOf(' ',160);if(at<1)at=160;chunks.push(part.slice(0,at));part=part.slice(at).trim()}if(part)chunks.push(part)}
+ return chunks;
+}
+function stopSpeech(showMessage=false){
+ const busy=!!(speechRequest||activeUtterance||SYNTH?.speaking||SYNTH?.pending||SYNTH?.paused);
+ speechRequest=null;activeUtterance=null;
+ clearTimeout(speechWait);clearTimeout(speechDelay);clearTimeout(speechWatchdog);
+ speechWait=speechDelay=speechWatchdog=null;
+ if(SYNTH&&busy){try{SYNTH.cancel();if(SYNTH.paused)SYNTH.resume()}catch(e){}}
+ if(showMessage)speechStatus('Leitura parada.');
+ return busy;
+}
+function speechFailure(request,reason){
+ if(speechRequest!==request)return;
+ stopSpeech();
+ const messages={
+  'not-allowed':'O navegador bloqueou a leitura. Clica novamente em «Ouvir»; se necessário, confirma que o som deste separador está ativado.',
+  'audio-busy':'O áudio está ocupado. Fecha outra leitura em curso e tenta novamente.',
+  'audio-hardware':'Não foi possível usar a saída de som. Confirma o volume e os auscultadores e tenta novamente.',
+  'network':'A voz necessita de ligação à Internet. Tenta novamente ou instala uma voz de Português (Portugal) no dispositivo.',
+  'voice-unavailable':'A voz deixou de estar disponível. Reabre a página ou instala uma voz de Português (Portugal).',
+  'language-unavailable':'Não existe uma voz portuguesa disponível. Instala uma voz de Português (Portugal) no dispositivo.',
+  'timeout':'A leitura não arrancou. Tenta novamente; se continuar sem som, fecha e reabre este separador.'
+ };
+ speechStatus(messages[reason]||'Não foi possível ler em voz alta. Tenta novamente ou reabre a página.',false,true);
+}
+function readSpeechChunk(request){
+ if(speechRequest!==request)return;
+ clearTimeout(speechWatchdog);
+ if(request.index>=request.chunks.length){speechRequest=null;activeUtterance=null;speechStatus('Leitura concluída.');return}
+ try{
+  // Mantém a referência até ao fim: alguns navegadores interrompem objetos recolhidos.
+  const utterance=new window.SpeechSynthesisUtterance(request.chunks[request.index]);
+  activeUtterance=utterance;
+  utterance.lang=VOICE?.lang||'pt-PT';if(VOICE)utterance.voice=VOICE;
+  utterance.rate=request.rate;utterance.volume=1;utterance.pitch=1;
+  utterance.onstart=()=>{
+   if(speechRequest!==request||activeUtterance!==utterance)return;
+   clearTimeout(speechWatchdog);speechStatus('A ler em voz alta…',true);
+  };
+  utterance.onend=()=>{
+   if(speechRequest!==request||activeUtterance!==utterance)return;
+   clearTimeout(speechWatchdog);activeUtterance=null;request.index++;
+   speechDelay=setTimeout(()=>readSpeechChunk(request),40);
+  };
+  utterance.onerror=e=>{
+   if(speechRequest!==request||activeUtterance!==utterance)return;
+   speechFailure(request,e.error);
+  };
+  if(SYNTH.paused)SYNTH.resume();
+  speechWatchdog=setTimeout(()=>speechFailure(request,'timeout'),8000);
+  SYNTH.speak(utterance);
+  if(SYNTH.paused)SYNTH.resume();
+ }catch(e){speechFailure(request,'exception')}
+}
+function startSpeech(request){
+ if(speechRequest!==request)return;
+ clearTimeout(speechWait);speechWait=null;
+ pickVoice();readSpeechChunk(request);
+}
+function speak(text,rate){
+ const chunks=speechChunks(text);if(!chunks.length)return;
+ const wasBusy=stopSpeech();
+ const voices=pickVoice();
+ if(!SYNTH||typeof window.SpeechSynthesisUtterance!=='function'){speechStatus(VNOTE,false,true);return}
+ const request={chunks,index:0,rate:Math.max(.5,Math.min(1.5,Number(rate)||RATE))};speechRequest=request;
+ speechStatus('A preparar a leitura…',true);
+ // As vozes podem chegar depois do primeiro clique. Aguarda-as antes de usar a predefinida.
+ if(!voices.length)speechWait=setTimeout(()=>startSpeech(request),800);
+ else if(wasBusy)speechDelay=setTimeout(()=>startSpeech(request),80);
+ else startSpeech(request);
+}
+pickVoice();
+if(SYNTH){
+ const voicesChanged=()=>{
+  pickVoice();
+  // Atualiza apenas as notas de voz: não apaga respostas nem redesenha exercícios.
+  if(speechWait&&speechRequest){const request=speechRequest;clearTimeout(speechWait);speechWait=null;speechDelay=setTimeout(()=>startSpeech(request),80)}
+ };
+ if(typeof SYNTH.addEventListener==='function')SYNTH.addEventListener('voiceschanged',voicesChanged);
+ else SYNTH.onvoiceschanged=voicesChanged;
 }
 const SPEAKABLE='.say li, td.say, span.say, p.say, i.say, b.say';
 function wireSpeakableElements(){
@@ -52,6 +151,7 @@ function wireSpeakableElements(){
  });
 }
 document.addEventListener('click',e=>{
+ if(e.target.closest('#speech-stop')){stopSpeech(true);return}
  const el=e.target.closest(SPEAKABLE);
  if(el&&!e.target.closest('button,a'))speak(el.textContent);
 });
@@ -61,7 +161,7 @@ document.addEventListener('keydown',e=>{
  if(!el||e.target.closest('button,a'))return;
  e.preventDefault();speak(el.textContent);
 });
-const voiceNote=()=>VNOTE?`<p class="warn small">${esc(VNOTE)}</p>`:'';
+const voiceNote=()=>`<p class="warn small" data-voice-note ${VNOTE?'':'hidden'}>${esc(VNOTE)}</p>`;
 
 /* ---------- correção ---------- */
 const norm=s=>s.toLowerCase().replace(/\s+/g,' ').replace(/[.!?;,«»"]+$/,'').trim();

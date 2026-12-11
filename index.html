@@ -71,6 +71,9 @@ main.wrap{padding-block:clamp(20px,3vw,40px) 40px;min-height:70vh}
 .card .bar{height:6px;border-radius:9px;background:var(--tile);overflow:hidden;margin-top:auto}.card .bar i{display:block;height:100%;background:var(--ok)}
 @media(max-width:760px){.hero{grid-template-columns:1fr}.tilebox{max-height:340px;aspect-ratio:4/3}}
 </style>
+<div class="wrap" id="speech-tools" hidden>
+ <div class="row"><p id="speech-status" class="small muted" role="status" aria-live="polite" aria-atomic="true"></p><button class="btn g" id="speech-stop" type="button" hidden>Parar leitura</button></div>
+</div>
 <main class="wrap" id="app" aria-live="polite"><p>A carregar…</p></main>
 
 <style>
