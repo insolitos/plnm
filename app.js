@@ -152,11 +152,27 @@ function vInicio(){
  <div class="stats"><div class="stat"><b>${done}/${ls.length}</b><span class="small">lições ${esc(levelText(S.lvl))} concluídas</span></div><div class="stat"><b>${mastered}</b><span class="small">palavras dominadas</span></div><div class="stat"><b>${S.streak.n||0}</b><span class="small">dias seguidos</span></div></div>
  <div class="row"><button class="btn" data-open="${next.id}">Continuar: ${esc(next.t)}</button><a class="btn g" href="#verbos" style="display:inline-flex;align-items:center;text-decoration:none">Treinar verbos</a><a class="btn g" href="#portfolio" style="display:inline-flex;align-items:center;text-decoration:none">Já consigo…</a>${S.errors.filter(x=>!x.done).length?`<a class="btn g" href="#rever" style="display:inline-flex;align-items:center;text-decoration:none">Rever ${S.errors.filter(x=>!x.done).length} itens</a>`:''}</div>
  </div>
- <div class="tilebox">${tileSVG()}<div class="cap"><span class="small muted">Frase do dia — toca para ouvir</span><b class="say" role="button" tabindex="0">${esc(dayPhrase())}</b><span class="small muted">${total} lições concluídas em todos os níveis</span></div></div>
+ <div class="tilebox">${tileSVG()}<div class="cap"><span class="small muted">Frase do dia · ${esc(levelText(S.lvl))} — toca para ouvir</span><b id="day-phrase" class="say" role="button" tabindex="0">${esc(dayPhrase())}</b><span class="small muted">${window.PAF_DAILY?.banks[S.lvl]?.length||D[S.lvl].length} frases neste nível · uma por dia</span><span class="small muted">${total} lições concluídas em todos os níveis</span></div></div>
  </section>
  <h2 style="margin-top:36px">Lições de ${esc(levelText(S.lvl))}</h2>${lessonCards(ls)}`;
 }
-function dayPhrase(){const all=Object.values(D).flat();const d=new Date();const i=(d.getFullYear()*372+d.getMonth()*31+d.getDate())%all.length;return all[i]}
+function dayPhrase(){
+ if(window.PAF_DAILY)return window.PAF_DAILY.get(S.lvl);
+ const bank=D[S.lvl]||D.A1,d=new Date(),day=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;
+ return bank[((day%bank.length)+bank.length)%bank.length];
+}
+function refreshDailyPhrase(){
+ const el=$('#day-phrase');if(!el)return;
+ const phrase=dayPhrase();if(el.textContent!==phrase){el.textContent=phrase;el.setAttribute('aria-label','Ouvir: '+phrase)}
+}
+let dailyPhraseTimer;
+function scheduleDailyPhrase(){
+ clearTimeout(dailyPhraseTimer);
+ const now=new Date(),next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+ dailyPhraseTimer=setTimeout(()=>{refreshDailyPhrase();scheduleDailyPhrase()},next.getTime()-now.getTime()+100);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshDailyPhrase();scheduleDailyPhrase()}});
+addEventListener('focus',()=>{refreshDailyPhrase();scheduleDailyPhrase()});
 function tileSVG(){
  const t=`<g><rect width="100" height="100" fill="none" stroke="#fff" stroke-opacity=".35"/><path d="M0 0Q50 25 100 0M0 100Q50 75 100 100M0 0Q25 50 0 100M100 0Q75 50 100 100" fill="none" stroke="#fff" stroke-width="3" stroke-opacity=".85"/><circle cx="50" cy="50" r="17" fill="none" stroke="#fff" stroke-width="3"/><path d="M50 33L55 45 67 50 55 55 50 67 45 55 33 50 45 45Z" fill="#fff" fill-opacity=".9"/><circle cx="0" cy="0" r="9" fill="#fff" fill-opacity=".9"/><circle cx="100" cy="0" r="9" fill="#fff" fill-opacity=".9"/><circle cx="0" cy="100" r="9" fill="#fff" fill-opacity=".9"/><circle cx="100" cy="100" r="9" fill="#fff" fill-opacity=".9"/></g>`;
  return `<svg aria-hidden="true" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice"><defs><pattern id="az" width="100" height="100" patternUnits="userSpaceOnUse">${t}</pattern><linearGradient id="sh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs><rect width="400" height="400" fill="#1d3fa0"/><rect width="400" height="400" fill="url(#az)"/><rect width="400" height="400" fill="url(#sh)"/></svg>`;
@@ -312,6 +328,7 @@ function vProf(){
  <li><b>Conjugador</b> de ${C.LIST.length} verbos em 9 tempos + imperativo, gerúndio e particípio, com treino aleatório.</li>
  <li><b>${V.reduce((a,d)=>a+d.w.length,0)} palavras</b> em ${V.length} temas, com repetição espaçada (sistema de Leitner).</li>
  <li><b>Missões de comunicação</b> com situações da escola, áudio, pistas visuais e repetição de modelos.</li>
+ <li><b>Frase do dia</b> com 365 frases por nível, do Nível Zero ao C1: 2190 no total. A frase acompanha o nível escolhido e muda diariamente, sem se repetir durante 365 dias consecutivos. Depois, o ciclo recomeça. Funciona também offline.</li>
  <li><b>Revisão dos erros</b> e portefólio «Já consigo…», com dados guardados localmente e exportáveis no relatório CSV.</li>
  <li><b>Ditados</b> com voz e correção palavra a palavra; <b>leituras</b> originais com perguntas; <b>teste de nível</b> orientativo.</li></ul>
  <p class="note">Boas práticas aplicadas: prática de recuperação (responder antes de ver a solução), feedback imediato com explicação, repetição espaçada, input oral e escrito, foco na forma dentro de frases com sentido, e valorização das línguas de origem (glossário e falsos amigos).</p>
@@ -416,6 +433,7 @@ app.addEventListener('submit',e=>{
  if(f.id==='df'){const v=$('#din').value,r=check(v,[DR.a]),fb=$('#dfb');if(r.r==='empty')return;DR.n++;if(r.r==='ok'){DR.ok++;fb.className='fb ok';fb.textContent='Certo: '+DR.a;resolveError('Verbo',DR.v+'|'+DR.t+'|'+DR.p,DR.t+' — '+DR.p)}else{fb.className='fb no';fb.textContent=(r.r==='accent'?'Quase — atenção ao acento: ':'Forma correta: ')+DR.a;recordError('Verbo',DR.v+'|'+DR.t+'|'+DR.p,DR.t+' — '+DR.p,DR.a)}tick();const p=fb.parentNode.querySelector('.small');p.textContent=`Treino · ${DR.ok}/${DR.n} certas`;speak(DR.a);return}
  if(f.id==='ditf'){const s=D[DS.lv][DS.i%D[DS.lv].length],r=diffWords(s,$('#dit').value);if(r.pct<100)recordError('Ditado',DS.lv+'-'+DS.i,'Escreve o que ouves: '+s,s);else resolveError('Ditado',DS.lv+'-'+DS.i,'Escreve o que ouves: '+s);$('#dres').innerHTML=`<p class="diff">${r.h}</p><p>${r.pct}% das palavras certas. Original: <b>${esc(s)}</b></p><p class="small muted">Verde: palavra em falta. Riscado: palavra a mais ou diferente. Revê também maiúsculas e pontuação.</p>`;tick();return}
 });
-render();RENDER_READY=true;
+render();RENDER_READY=true;scheduleDailyPhrase();
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 }
+
